@@ -4,12 +4,12 @@
     "step": {
       "user": {
         "title": "Connect FamilyFi",
-        "description": "In FamilyFi, open Pair Device, choose Connect an agent with Full access, and paste the pairing code here. Home Assistant must be on your home network.",
+        "description": "In FamilyFi, open Pair Device, choose Connect Home Assistant from the menu beside Pair a device, and paste the pairing code here. Home Assistant must be on your home network.",
         "data": {
           "pairing_code": "Pairing code"
         },
         "data_description": {
-          "pairing_code": "The code from Connect an agent. It works once, for 15 minutes."
+          "pairing_code": "The code from Connect Home Assistant. It works once, for 15 minutes."
         }
       },
       "hassio_confirm": {
@@ -18,7 +18,7 @@
       },
       "reauth_confirm": {
         "title": "Connect FamilyFi again",
-        "description": "Home Assistant was disconnected from FamilyFi: it was removed on Pair Device, went unused for 90 days, or a backup brought back an older sign-in. Paste a new code from Connect an agent with Full access.",
+        "description": "Home Assistant was disconnected from FamilyFi: it was removed on Pair Device, went unused for 90 days, or a backup brought back an older sign-in. Paste a new code from Connect Home Assistant on Pair Device.",
         "data": {
           "pairing_code": "Pairing code"
         }
@@ -35,7 +35,7 @@
       },
       "hassio_code": {
         "title": "Connect the FamilyFi app",
-        "description": "The FamilyFi app has no administrator yet, or its code was refused. In Settings, Apps, open FamilyFi and choose Open web UI. Create your administrator or sign in, go to Pair Device, choose Connect an agent with Full access, and paste the pairing code here.",
+        "description": "The FamilyFi app has no administrator yet, or its code was refused. In Settings, Apps, open FamilyFi and choose Open web UI. Create your administrator or sign in, go to Pair Device, choose Connect Home Assistant, and paste the pairing code here.",
         "data": {
           "pairing_code": "Pairing code"
         }
@@ -46,12 +46,11 @@
       }
     },
     "error": {
-      "invalid_code": "That isn't a FamilyFi pairing code. Copy the whole code from Connect an agent.",
-      "not_agent_code": "That code is for a phone. Use Connect an agent instead.",
+      "invalid_code": "That isn't a FamilyFi pairing code. Copy the whole code from Connect Home Assistant.",
+      "not_home_assistant_code": "That code isn't for Home Assistant. In FamilyFi, use Connect Home Assistant on Pair Device.",
       "other_household": "That code is from a different FamilyFi.",
-      "needs_full_access": "That code has Read only access. Make a new one with Full access.",
       "code_refused": "FamilyFi didn't accept that code. It may have been used already or expired; make a new one.",
-      "agent_remote": "FamilyFi only connects Home Assistant on your home network, not through remote access.",
+      "home_assistant_remote": "FamilyFi only connects Home Assistant on your home network, not through remote access.",
       "cannot_connect": "Home Assistant can't reach FamilyFi at that address."
     },
     "abort": {
@@ -135,10 +134,10 @@
     "refused": {
       "message": "FamilyFi didn't do that: {message}"
     },
-    "agent_scope": {
+    "home_assistant_scope": {
       "message": "FamilyFi doesn't let Home Assistant do that. Do it in the FamilyFi app."
     },
-    "agent_remote": {
+    "home_assistant_remote": {
       "message": "FamilyFi only answers Home Assistant on your home network."
     },
     "administrator_required": {

@@ -30,12 +30,12 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Home Assistant loads custom integrations only when a test allows it."""
 
 
-def pairing_code(url: str = URL, *, client_type: str = "agent", fingerprint: str = FINGERPRINT, invite: str = "invite-1") -> str:
+def pairing_code(url: str = URL, *, client_type: str = "home-assistant", fingerprint: str = FINGERPRINT, invite: str = "invite-1") -> str:
     payload = {"version": 1, "clientType": client_type, "url": url, "code": f"{invite}.secret", "fingerprint": fingerprint}
     return base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
 
 
-def claim_answer(scope: str = "agent:full") -> dict[str, Any]:
+def claim_answer(scope: str = "home-assistant:full") -> dict[str, Any]:
     return {"token": "bearer-1", "refreshToken": "refresh-1", "session": {"expiresAt": "2099-01-01T00:00:00.000Z"}, "device": {"id": DEVICE, "scope": scope}}
 
 
@@ -79,7 +79,7 @@ class Household:
         self.writes: list[tuple[str, str, Any]] = []
         self.claims: list[Any] = []
         self.answers: dict[tuple[str, str], tuple[int, Any]] = {}
-        self.scope = "agent:full"
+        self.scope = "home-assistant:full"
         self.api_version = "2.2.0"
 
 
@@ -127,7 +127,7 @@ def familyfi(household: Household, aioclient_mock: AiohttpClientMocker) -> House
 
 @pytest.fixture
 def entry(hass, hass_storage) -> MockConfigEntry:
-    """An entry paired as Connect an agent pairs one, its tokens already saved."""
+    """An entry paired as Connect Home Assistant pairs one, its tokens already saved."""
     hass_storage[f"familyfi.{INSTANCE}"] = {
         "version": 1,
         "minor_version": 1,

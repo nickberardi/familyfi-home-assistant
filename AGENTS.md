@@ -11,7 +11,7 @@ app (pairing Home Assistant automatically, turning FamilyFi's own updater off) l
 
 ## Rules
 
-- **Only FamilyFi's public API**, as an `agent:full` paired device. Never add a FamilyFi route for
+- **Only FamilyFi's public API**, as a `home-assistant` paired device (`home-assistant:full`). Never add a FamilyFi route for
   Home Assistant here; a route or field it needs is a familyfi change first, built on the routes
   that already act on that resource.
 - **No copy of FamilyFi's display rules.** Badges, status lines, the Blocked switch and what Unblock

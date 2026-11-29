@@ -1,4 +1,4 @@
-"""Set FamilyFi up from Home Assistant: paste a code from Connect an agent, or confirm the app."""
+"""Set FamilyFi up from Home Assistant: paste a code from Connect Home Assistant, or confirm the app."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from .api import (
     decode_pairing_code,
     fetch_identity,
 )
-from .const import CONF_DEVICE_ID, CONF_FROM_APP, CONF_INSTANCE_ID, CONF_PAIRING_CODE, DOMAIN, FULL_SCOPE
+from .const import CONF_DEVICE_ID, CONF_FROM_APP, CONF_INSTANCE_ID, CONF_PAIRING_CODE, CLIENT_TYPE, DOMAIN, SCOPE
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ CODE_SCHEMA = vol.Schema({vol.Required(CONF_PAIRING_CODE): str})
 
 
 class FamilyFiConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Pairs Home Assistant with FamilyFi as an agent with full access."""
+    """Pairs Home Assistant with FamilyFi as its own kind of paired device."""
 
     VERSION = 1
 
@@ -49,8 +49,8 @@ class FamilyFiConfigFlow(ConfigFlow, domain=DOMAIN):
             code: PairingCode = decode_pairing_code(code_text)
         except ValueError:
             return {}, {CONF_PAIRING_CODE: "invalid_code"}
-        if code.client_type not in (None, "agent"):
-            return {}, {CONF_PAIRING_CODE: "not_agent_code"}
+        if code.client_type != CLIENT_TYPE:
+            return {}, {CONF_PAIRING_CODE: "not_home_assistant_code"}
         target = (url or code.url).rstrip("/")
         session = async_get_clientsession(self.hass)
         try:
@@ -68,18 +68,18 @@ class FamilyFiConfigFlow(ConfigFlow, domain=DOMAIN):
             return {}, {"base": "cannot_connect"}
         except FamilyFiError as err:
             _LOGGER.debug("FamilyFi refused the pairing code: %s (%s)", err, err.code)
-            errors["base"] = "code_refused" if err.code != "agent_remote" else "agent_remote"
+            errors["base"] = "home_assistant_remote" if err.code == "home_assistant_remote" else "code_refused"
             return {}, errors
         client = FamilyFiClient(self.hass, session, identity["instanceId"], target)
         await client.async_save_claim(answer)
-        if answer["device"].get("scope") != FULL_SCOPE:
-            # A read-only agent can't block, unblock or answer: let it go rather than keep a sign-in that does nothing.
+        if answer["device"].get("scope") != SCOPE:
+            # Not Home Assistant's own access: let it go rather than keep a sign-in that can't do its job.
             try:
                 await client.request("DELETE", f"/api/v1/paired/devices/{answer['device']['id']}")
             except FamilyFiError:
-                _LOGGER.debug("Could not disconnect the read-only pairing")
+                _LOGGER.debug("Could not disconnect the pairing")
             await client.async_remove()
-            return {}, {CONF_PAIRING_CODE: "needs_full_access"}
+            return {}, {CONF_PAIRING_CODE: "not_home_assistant_code"}
         self._name = identity.get("householdName") or "FamilyFi"
         return {
             CONF_URL: target,
@@ -89,7 +89,7 @@ class FamilyFiConfigFlow(ConfigFlow, domain=DOMAIN):
         }, {}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Paste a code from Pair Device, Connect an agent, with Full access."""
+        """Paste a code from Pair Device, Connect Home Assistant."""
         errors: dict[str, str] = {}
         if user_input is not None:
             data, errors = await self._pair(user_input[CONF_PAIRING_CODE], url=None)

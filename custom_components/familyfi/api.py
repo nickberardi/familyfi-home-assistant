@@ -1,4 +1,4 @@
-"""A small client for FamilyFi's HTTP API, as an agent paired with Connect an agent.
+"""A small client for FamilyFi's HTTP API, as Home Assistant paired with Connect Home Assistant.
 
 The integration holds a one-hour bearer and a refresh token that changes on every renewal.
 FamilyFi ends the sign-in if a spent refresh token is used again after its replacement has been
@@ -48,7 +48,7 @@ class FamilyFiAuthError(FamilyFiError):
 
 @dataclass(frozen=True)
 class PairingCode:
-    """What a Connect an agent code carries."""
+    """What a Connect Home Assistant code carries."""
 
     url: str
     invite_id: str
