@@ -115,8 +115,8 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
             except FamilyFiAuthError:
                 raise
             except FamilyFiError as err:
-                # Only the update entity's Install needs it, and a FamilyFi before 2.2.0 refuses it to
-                # agents: the household's entities stay up, and Install stays hidden.
+                # Only the update entity's Install needs it, so if FamilyFi doesn't answer, the household's
+                # entities stay up and Install stays hidden.
                 _LOGGER.debug("FamilyFi did not say whether it can install updates: %s", err)
         return self._installer
 
