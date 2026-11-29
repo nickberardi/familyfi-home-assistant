@@ -14,7 +14,6 @@ arch:
   - amd64
 image: ghcr.io/nickberardi/familyfi-home-assistant
 startup: services
-boot: auto
 init: false
 # Time for FamilyFi and then its database to stop cleanly before Home Assistant forces them.
 timeout: 60
@@ -33,5 +32,3 @@ webui: "http://[HOST]:[PORT:7001]"
 # (seconds for a household's database) and copies its stopped files. The gateway keeps every rule
 # in force meanwhile; a pause or allowance that ends during the backup ends when FamilyFi is back.
 backup: cold
-options: {}
-schema: {}

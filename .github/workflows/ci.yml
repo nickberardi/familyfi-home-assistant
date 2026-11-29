@@ -38,7 +38,8 @@ jobs:
       - uses: home-assistant/actions/hassfest@master
 
   # The Marketplace's checks. Its description and topics checks read the repository's settings on
-  # GitHub, not this code.
+  # GitHub, not this code. Its license check needs a license GitHub identifies; FamilyFi's Business
+  # Source License isn't one it detects, and a custom repository doesn't need it.
   marketplace:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -46,7 +47,7 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          ignore: description topics
+          ignore: description topics license
 
   # The app's config.yaml, against Home Assistant's schema for apps.
   app:
