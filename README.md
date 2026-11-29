@@ -24,7 +24,7 @@
 - **Answer asks from your phone.** When someone asks for more time in FamilyFi Me, your phone shows the ask with **30 minutes**, **1 hour** and **Not now**. Answer it anywhere and the notification clears itself.
 - **See what's on and off.** Each group's status reads the way its card does in FamilyFi: Blocked, Unblocked or Online. Every rule, such as Bedtime or Homework, has its own switch.
 - **Fix problems where you already look.** Anything Checkup finds shows up in Home Assistant's Repairs, and goes away once it's sorted.
-- **Stay up to date.** New FamilyFi releases appear in Home Assistant's Updates, ready to install with a click.
+- **Stay up to date.** New FamilyFi releases appear in Home Assistant's Updates. With the FamilyFi app, or once FamilyFi's updater is set up, they install with a click.
 
 ## Two ways to use it
 
@@ -39,7 +39,7 @@
 [![Open FamilyFi in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=nickberardi&repository=familyfi-home-assistant&category=integration)
 [![Add the FamilyFi integration to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=familyfi)
 
-1. **Download FamilyFi** from Home Assistant's Marketplace with the first button (on Home Assistant 2026.10, from HACS).
+1. **Download FamilyFi** from Home Assistant's Marketplace with the first button. On Home Assistant 2026.10, before the Marketplace was built in, install it from HACS.
 2. **Restart Home Assistant.**
 3. **Add the integration** with the second button, or under **Settings → Devices & services → Add integration → FamilyFi**.
 4. **Paste a code.** In FamilyFi, sign in as yourself on your home network, open **Pair Device**, and choose **Connect Home Assistant** from the menu beside **Pair a device**. Copy the code it shows into Home Assistant.
@@ -71,7 +71,7 @@ Import a blueprint to send FamilyFi to your phone through the Home Assistant app
 
 ## Good to know
 
-- **It stays at home.** Home Assistant talks to FamilyFi only on your home network, never through remote access, and nothing about your household leaves your house.
+- **It stays at home.** Home Assistant talks to FamilyFi only on your home network, never through remote access. The phone blueprints send their notifications through your Home Assistant app, as any Home Assistant notification goes.
 - **It acts as you.** Home Assistant connects as the administrator who made its code, and shows up on FamilyFi's Pair Device page. It can block, unblock, answer asks and install updates. It can't change accounts, your gateway settings or remote access.
 - **You can disconnect it anytime.** Removing the integration disconnects it from FamilyFi. Revoking Home Assistant on Pair Device does the same, and Home Assistant asks for a new code.
 - **Backups are whole.** With the FamilyFi app, Home Assistant's backups include FamilyFi. FamilyFi pauses for the few seconds a backup takes, and your gateway keeps every rule in force meanwhile. If a restored backup ends Home Assistant's sign-in, FamilyFi offers a fresh one, and a single click under **Settings → Devices & services** reconnects.
