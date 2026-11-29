@@ -48,6 +48,9 @@ jobs:
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$TAG is not a release tag"; exit 1; }
           [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::$DIGEST is not an image digest"; exit 1; }
+          # FamilyFi 2.2.0 is the first release that runs as the app (its server side, and the API the
+          # integration reads); an older one would build an app that never pairs.
+          [ "$(printf '%s\n' 2.2.0 "${TAG#v}" | sort -V | head -1)" = 2.2.0 ] || { echo "::error::$TAG is older than FamilyFi 2.2.0, the first release the app runs"; exit 1; }
           echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
           echo "APP_IMAGE=$(echo "$APP_IMAGE" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
       - uses: docker/setup-qemu-action@v4
@@ -98,9 +101,25 @@ jobs:
           version="${TAG#v}"
           pulls="https://api.github.com/repos/$GITHUB_REPOSITORY/pulls"
           api() { curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$@"; }
-          grep -q '^version: ".*"$' familyfi/config.yaml || { echo "::error::familyfi/config.yaml has no version line"; exit 1; }
+          current="$(sed -n 's/^version: "\(.*\)"$/\1/p' familyfi/config.yaml)"
+          [ -n "$current" ] || { echo "::error::familyfi/config.yaml has no version line"; exit 1; }
+          # A rebuild of an older release pushes its image only: the app never moves back.
+          if [ "$(printf '%s\n' "$current" "$version" | sort -V | tail -1)" != "$version" ]; then
+            echo "The app is at $current, newer than $version: pushed the image only" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           sed -i "s/^version: \".*\"$/version: \"$version\"/" familyfi/config.yaml
-          if git diff --quiet; then
+          # Home Assistant lists the app only from the first release whose image exists.
+          if [ ! -f repository.yaml ]; then
+            printf '%s\n' \
+              "# Makes this repository a Home Assistant app repository: add it under Settings, Apps (README)." \
+              "# The app itself is in familyfi/. Added by the App workflow with the first image it built." \
+              "name: FamilyFi" \
+              "url: https://github.com/nickberardi/familyfi-home-assistant" \
+              "maintainer: FamilyFi" > repository.yaml
+            git add repository.yaml
+          fi
+          if git diff --quiet HEAD; then
             echo "The app is already at $version" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi

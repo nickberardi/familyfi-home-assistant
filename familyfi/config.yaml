@@ -2,8 +2,10 @@
 # (repository.yaml at its root); the README says how to add it. The app workflow
 # builds the image from each FamilyFi release promoted to latest and raises `version` to match, so
 # Home Assistant offers each release as an update and installs it with its own Update button.
+# FamilyFi 2.2.0 is the first release with the app's server side: the app workflow adds
+# repository.yaml, which lists the app in Home Assistant, only once it has built that image.
 name: FamilyFi
-version: "2.1.0"
+version: "2.2.0"
 slug: familyfi
 description: Manage your family's internet on your UniFi gateway.
 url: https://getfamilyfi.com

@@ -1,5 +1,0 @@
-# Makes this repository a Home Assistant app repository: add it under Settings, Apps (README).
-# The app itself is in familyfi/.
-name: FamilyFi
-url: https://github.com/nickberardi/familyfi-home-assistant
-maintainer: FamilyFi

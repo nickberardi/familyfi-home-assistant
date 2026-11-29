@@ -20,7 +20,9 @@ app (pairing Home Assistant automatically, turning FamilyFi's own updater off) l
 - **Polling stays light.** The integration reads every 30
   seconds and right after an action; reads touch FamilyFi's database only.
 - **The app runs a promoted FamilyFi release, by digest.** Its `version` equals that release, set
-  only by the `App` workflow's PR; never raise it by hand past FamilyFi's `latest`.
+  only by the `App` workflow's PR; never raise it by hand past FamilyFi's `latest`. FamilyFi 2.2.0 is
+  the first release it runs, and `repository.yaml`, which lists the app in Home Assistant, is added by
+  that workflow with the first image it builds: never add it by hand.
 - **The integration has its own version** in `custom_components/familyfi/manifest.json`; raising it
   on `main` publishes a release. `const.py`'s `MIN_API_VERSION` names the oldest FamilyFi API it
   reads.

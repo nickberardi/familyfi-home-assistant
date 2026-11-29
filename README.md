@@ -14,6 +14,9 @@ ways, both from this repository:
 
 [![Add the FamilyFi repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant)
 
+The app arrives with FamilyFi 2.2.0, the first release it runs; until then Home Assistant finds no
+app in this repository.
+
 1. Add this repository under **Settings → Apps → Install app → ⋮ → Repositories**, or with the
    button above.
 2. Install **FamilyFi** and start it. Open its web UI, create your administrator and connect your
@@ -99,7 +102,7 @@ These blueprints send FamilyFi to your phone through the Home Assistant app:
 | --- | --- |
 | `custom_components/familyfi` | The integration. The Marketplace installs this folder; `hacs.json` names the repository. |
 | `familyfi` | The app: `config.yaml`, and a `Dockerfile` that adds PostgreSQL 18 to a FamilyFi release image. |
-| `repository.yaml` | Makes this repository an app repository. |
+| `repository.yaml` | Makes this repository an app repository. The `App` workflow adds it with the first image it builds. |
 | `blueprints` | The phone blueprints. |
 | `tests` | The integration's tests, with Home Assistant's own test harness. |
 
@@ -123,7 +126,14 @@ linter.
 **Versions.** The app's version is the FamilyFi release it runs. When FamilyFi's Promote workflow
 moves `latest`, it sends this repository the release's tag and image digest; the `App` workflow
 builds `ghcr.io/nickberardi/familyfi-home-assistant:<version>` from that image and opens a PR raising
-the app's version, which merges itself once checks pass. Home Assistant offers the update then.
+the app's version, which merges itself once checks pass. Home Assistant offers the update then. It
+refuses a release older than FamilyFi 2.2.0, and rebuilding an older release pushes its image without
+moving the app back.
+
+That chain needs a `RELEASE_PR_TOKEN` secret in both repositories: one fine-grained token with
+contents and pull requests: write on familyfi and on this repository (familyfi sends the release
+with it; here it opens the version PR, whose checks a workflow's own token would not start). The
+image package on GitHub must be public, or Home Assistant can't pull it.
 
 The integration has its own version, in its `manifest.json`. Raising it on `main` publishes a
 release with that tag (`Release`), which the Marketplace installs.
