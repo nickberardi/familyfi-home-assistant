@@ -20,8 +20,10 @@ SCAN_INTERVAL: Final = timedelta(seconds=30)
 # GitHub again, so it is read at most this often.
 INSTALLER_INTERVAL: Final = timedelta(minutes=30)
 
-# The one scope Home Assistant needs: household controls, answering asks and installing updates.
-FULL_SCOPE: Final = "agent:full"
+# FamilyFi pairs Home Assistant as its own kind of device, with one scope: household controls,
+# answering asks and installing updates.
+CLIENT_TYPE: Final = "home-assistant"
+SCOPE: Final = "home-assistant:full"
 
-# The API that draws each group's card (`?include=status`) and lets an agent answer asks.
+# The API that draws each group's card (`?include=status`) and pairs Home Assistant as its own kind of device.
 MIN_API_VERSION: Final = "2.2.0"

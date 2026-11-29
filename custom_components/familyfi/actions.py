@@ -25,8 +25,8 @@ ATTR_ASK_ID = "ask_id"
 
 # FamilyFi's reasons a Home Assistant user can act on, translated (exceptions in translations/en.json).
 KNOWN_REFUSALS = {
-    "agent_scope",
-    "agent_remote",
+    "home_assistant_scope",
+    "home_assistant_remote",
     "administrator_required",
     "ask_closed",
     "still_blocked",

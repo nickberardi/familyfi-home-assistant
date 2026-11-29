@@ -1,4 +1,4 @@
-"""Pairing: a pasted Connect an agent code, the Home Assistant app's own announcement, and pairing again."""
+"""Pairing: a pasted Connect Home Assistant code, the Home Assistant app's own announcement, and pairing again."""
 
 from __future__ import annotations
 
@@ -32,21 +32,27 @@ async def test_pairs_with_a_full_access_code(hass: HomeAssistant, familyfi: Hous
     assert hass_storage[f"familyfi.{INSTANCE}"]["data"]["refresh_token"] == "refresh-1"
 
 
-async def test_refuses_what_is_not_a_full_access_agent_code(hass: HomeAssistant, familyfi: Household) -> None:
+async def test_refuses_what_is_not_a_home_assistant_code(hass: HomeAssistant, familyfi: Household) -> None:
     assert (await paste(hass, "not a code"))["errors"] == {"pairing_code": "invalid_code"}
-    assert (await paste(hass, pairing_code(client_type="app")))["errors"] == {"pairing_code": "not_agent_code"}
+    for other in ("app", "agent"):
+        assert (await paste(hass, pairing_code(client_type=other)))["errors"] == {"pairing_code": "not_home_assistant_code"}
     assert (await paste(hass, pairing_code(fingerprint="someone-else")))["errors"] == {"pairing_code": "other_household"}
     assert familyfi.claims == []
 
     familyfi.scope = "agent:readOnly"
-    assert (await paste(hass, pairing_code()))["errors"] == {"pairing_code": "needs_full_access"}
-    # A read-only pairing can't do anything here, so it is let go.
+    assert (await paste(hass, pairing_code()))["errors"] == {"pairing_code": "not_home_assistant_code"}
+    # A pairing without Home Assistant's own access can't do its job here, so it is let go.
     assert ("DELETE", f"/api/v1/paired/devices/{DEVICE}", None) in familyfi.writes
 
 
 async def test_says_when_familyfi_refuses_the_code(hass: HomeAssistant, familyfi: Household) -> None:
     familyfi.answers[("POST", "/api/v1/paired/invites/invite-1/claim")] = (410, {"error": {"code": "invite_expired", "message": "This code has expired."}})
     assert (await paste(hass, pairing_code()))["errors"] == {"base": "code_refused"}
+
+
+async def test_says_home_assistant_pairs_on_the_home_network_only(hass: HomeAssistant, familyfi: Household) -> None:
+    familyfi.answers[("POST", "/api/v1/paired/invites/invite-1/claim")] = (403, {"error": {"code": "home_assistant_remote", "message": "Home network only."}})
+    assert (await paste(hass, pairing_code()))["errors"] == {"base": "home_assistant_remote"}
 
 
 async def test_one_household_pairs_once(hass: HomeAssistant, familyfi: Household, entry) -> None:

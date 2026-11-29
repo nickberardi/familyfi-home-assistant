@@ -157,7 +157,7 @@ async def test_an_old_notification_never_answers_a_newer_ask(hass: HomeAssistant
 async def test_an_older_familyfi_asks_for_an_update_and_stays_up(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
     household.api_version = "2.1.0"
     household.update = {"available": True, "currentVersion": "2.1.0", "latestVersion": "2.2.0"}
-    familyfi.answers[("GET", "/api/v1/settings/update")] = (403, {"error": {"code": "agent_scope", "message": "No."}})
+    familyfi.answers[("GET", "/api/v1/settings/update")] = (403, {"error": {"code": "home_assistant_scope", "message": "No."}})
     household.groups = [{k: v for k, v in g.items() if k != "status"} for g in household.groups]
     await setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
