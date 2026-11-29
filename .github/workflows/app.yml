@@ -78,6 +78,10 @@ jobs:
 
   version:
     needs: image
+    # One version PR at a time, so two releases promoted close together never edit the same line at once.
+    concurrency:
+      group: app-version
+      cancel-in-progress: false
     runs-on: ${{ vars.USE_SELF_HOSTED == 'true' && fromJSON('["self-hosted","linux","x64"]') || 'ubuntu-24.04' }}
     timeout-minutes: 10
     permissions:

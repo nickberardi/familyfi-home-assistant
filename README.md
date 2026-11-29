@@ -14,8 +14,7 @@ ways, both from this repository:
 
 [![Add the FamilyFi repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant)
 
-The app arrives with FamilyFi 2.2.0, the first release it runs; until then Home Assistant finds no
-app in this repository.
+The app runs FamilyFi 2.2.0 or later.
 
 1. Add this repository under **Settings → Apps → Install app → ⋮ → Repositories**, or with the
    button above.
