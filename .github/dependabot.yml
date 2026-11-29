@@ -1,0 +1,21 @@
+version: 2
+# Every ecosystem's updates, majors included, arrive together as one PR a week, which
+# dependabot-auto-merge.yml merges once main's required checks pass.
+multi-ecosystem-groups:
+  weekly:
+    schedule:
+      interval: weekly
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    multi-ecosystem-group: weekly
+    patterns: ["*"]
+  # Home Assistant's test harness and ruff, pinned for the integration's checks.
+  - package-ecosystem: pip
+    directory: "/tests"
+    schedule:
+      interval: weekly
+    multi-ecosystem-group: weekly
+    patterns: ["*"]

@@ -1,0 +1,53 @@
+# FamilyFi for Home Assistant: agent notes
+
+Instructions for coding agents (Codex, Claude Code) working in this repository; `CLAUDE.md` imports
+this file. The [README](README.md) is for households and says what each folder is.
+
+This repository holds the FamilyFi Home Assistant integration, the FamilyFi app (FamilyFi running
+inside Home Assistant) and the phone blueprints. FamilyFi itself, its API and the server side of the
+app (pairing Home Assistant automatically, turning FamilyFi's own updater off) live in
+[familyfi](https://github.com/nickberardi/familyfi). Read its `AGENTS.md`, `docs/api.md` and
+`openapi/familyfi.v1.yaml` before changing what the integration calls.
+
+## Rules
+
+- **Only FamilyFi's public API**, as an `agent:full` paired device. Never add a FamilyFi route for
+  Home Assistant here; a route or field it needs is a familyfi change first, built on the routes
+  that already act on that resource.
+- **No copy of FamilyFi's display rules.** Badges, status lines, the Blocked switch and what Unblock
+  does come from the server's group card status (`include=status`). Shared logic is written in
+  familyfi.
+- **Polling stays light.** The integration reads every 30
+  seconds and right after an action; reads touch FamilyFi's database only.
+- **The app runs a promoted FamilyFi release, by digest.** Its `version` equals that release, set
+  only by the `App` workflow's PR; never raise it by hand past FamilyFi's `latest`. FamilyFi 2.2.0 is
+  the first release it runs, and `repository.yaml`, which lists the app in Home Assistant, is added by
+  that workflow with the first image it builds: never add it by hand.
+- **The integration has its own version** in `custom_components/familyfi/manifest.json`; raising it
+  on `main` publishes a release. `const.py`'s `MIN_API_VERSION` names the oldest FamilyFi API it
+  reads.
+- Copy is plain and written for parents. Say "person", never "child", in anything a household reads.
+- Public issues and comments never mention costs, prices or other private details.
+
+## Checks
+
+```sh
+python3.14 -m venv .venv && .venv/bin/pip install -r tests/requirements.txt
+.venv/bin/ruff check && .venv/bin/ruff format --check
+.venv/bin/python -m pytest -c tests/pytest.ini tests
+```
+
+CI also runs hassfest, the Marketplace's checks and the app linter. Behaviour changes come with
+tests.
+
+## Before a pull request
+
+Have a reviewer in a fresh context review the finished change against the plan or issue it was built
+from, fix every blocking finding, and repeat until none are left. The agent that wrote a change never
+reviews it.
+
+## Boundaries
+
+- Publishing a release, pushing to `main` and live Home Assistant or gateway changes need the
+  operator's request.
+- Never commit secrets, pairing codes, refresh tokens or unsanitized household data.
