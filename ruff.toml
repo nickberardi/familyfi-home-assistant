@@ -1,0 +1,7 @@
+# The integration and its tests. README says how to run these.
+include = ["custom_components/**/*.py", "tests/**/*.py"]
+line-length = 160
+target-version = "py313"
+
+[lint]
+select = ["E", "F", "W", "B", "UP"]

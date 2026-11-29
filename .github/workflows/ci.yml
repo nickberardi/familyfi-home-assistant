@@ -1,0 +1,59 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # The integration: lint, then its tests with Home Assistant's own test harness.
+  integration:
+    runs-on: ${{ vars.USE_SELF_HOSTED == 'true' && 'self-hosted' || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: python -m venv "$RUNNER_TEMP/ha" && "$RUNNER_TEMP/ha/bin/pip" install -r tests/requirements.txt
+      - run: |
+          "$RUNNER_TEMP/ha/bin/ruff" check
+          "$RUNNER_TEMP/ha/bin/ruff" format --check
+      - run: '"$RUNNER_TEMP/ha/bin/python" -m pytest -c tests/pytest.ini tests -p no:cacheprovider'
+
+  # Home Assistant's own checks for an integration's manifest, services and translations.
+  hassfest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: home-assistant/actions/hassfest@master
+
+  # The Marketplace's checks. Its description and topics checks read the repository's settings on
+  # GitHub, not this code.
+  marketplace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          ignore: description topics
+
+  # The app's config.yaml, against Home Assistant's schema for apps.
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: frenck/action-addon-linter@v2
+        with:
+          path: ./familyfi
