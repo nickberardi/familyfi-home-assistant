@@ -102,7 +102,11 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
     async def _read_installer(self, health: dict[str, Any]) -> dict[str, Any] | None:
         """Whether FamilyFi can install an update, read only while one is offered, and at most every half hour."""
         if not (health.get("update") or {}).get("available"):
-            return self._installer
+            # Nothing to install: forget the last read, so a finished install stops showing as running,
+            # and read afresh when the next release is offered.
+            self._installer = None
+            self._installer_read = None
+            return None
         now = dt_util.utcnow()
         if self._installer_read is None or now - self._installer_read >= INSTALLER_INTERVAL:
             self._installer_read = now

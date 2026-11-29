@@ -213,6 +213,18 @@ async def test_update_installs_with_familyfis_installer(hass: HomeAssistant, ent
     assert household.writes[-1][1] == "/api/v1/settings/update/install"
 
 
+async def test_a_finished_install_stops_showing_as_installing(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    household.update = {"available": True, "currentVersion": "2.1.0", "latestVersion": "2.2.0", "releaseNotes": "Notes"}
+    household.installer = {"updater": {"configured": True}, "lastRun": {"status": "requested"}}
+    await setup(hass, entry)
+    state = next(s for s in hass.states.async_all("update"))
+    assert state.attributes["in_progress"] is True
+    # FamilyFi restarts on the new release: nothing is offered any more, and the install is over.
+    household.update = {"available": False, "currentVersion": "2.2.0", "latestVersion": None}
+    await refresh(hass, freezer)
+    assert hass.states.get(state.entity_id).attributes["in_progress"] is False
+
+
 async def test_removing_disconnects_home_assistant(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
     await setup(hass, entry)
     await hass.config_entries.async_remove(entry.entry_id)
