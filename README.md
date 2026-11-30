@@ -74,8 +74,8 @@ Import a blueprint to send FamilyFi to your phone through the Home Assistant app
 - Home Assistant talks to FamilyFi only on your home network, never through remote access. The phone blueprints send their notifications through your Home Assistant app.
 - Home Assistant connects as the administrator who made its code, and shows up on FamilyFi's Pair Device page. It can block, unblock, answer asks and install updates. It can't change accounts, your gateway settings or remote access.
 - Removing the integration disconnects it from FamilyFi. Revoking Home Assistant on Pair Device does the same, and Home Assistant asks for a new code.
-- With the FamilyFi app, Home Assistant's backups include FamilyFi. Home Assistant stops FamilyFi for the few seconds a backup takes, and your gateway keeps every rule in force meanwhile. If a restored backup ends Home Assistant's sign-in, FamilyFi offers a new one. Choose **Submit** under **Settings → Devices & services** to connect it again.
-- In the FamilyFi app, Home Assistant installs each new FamilyFi release from **Settings → Updates**, and FamilyFi leaves updating to it.
+- With the FamilyFi app, Home Assistant's backups include FamilyFi. Home Assistant stops FamilyFi for the few seconds a backup takes, and your gateway keeps every rule in force meanwhile. If a restored backup ends Home Assistant's sign-in, FamilyFi offers a new code. Under **Settings → Devices & services**, open FamilyFi and choose **Submit** to connect it again.
+- In the FamilyFi app, Home Assistant installs each new FamilyFi release from **Settings → Updates**, and FamilyFi's own updater is off.
 
 ## What it adds
 
