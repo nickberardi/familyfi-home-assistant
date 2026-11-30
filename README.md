@@ -22,7 +22,7 @@
 - **Block and unblock from anywhere in Home Assistant.** Each person and each group of things gets a **Blocked** switch. Turn it on and their internet pauses, just like the Block button in FamilyFi. Turn it off and they're back online.
 - **Put the internet in your routines.** Pause everyone for dinner, unblock the TV when the chores list is done, or block the consoles when the bedtime scene runs. FamilyFi's actions work in any automation, script or dashboard.
 - **Answer asks from your phone.** When someone asks for more time in FamilyFi Me, your phone shows the ask with **30 minutes**, **1 hour** and **Not now**. Answer it anywhere and the notification clears itself.
-- **See what's on and off.** Each group's status reads the way its card does in FamilyFi: Blocked, Unblocked or Online. Every rule, such as Bedtime or Homework, has its own switch.
+- **See what's on and off.** Each group's status reads the way its card does in FamilyFi: Blocked, Unblocked or Online. Every rule, such as Bedtime or Homework, has its own switch. Each group also shows which of its rules block it right now, by name, apart from whether its internet is off.
 - **Fix problems where you already look.** Anything Checkup finds shows up in Home Assistant's Repairs, and goes away once it's sorted.
 - **Stay up to date.** New FamilyFi releases appear in Home Assistant's Updates. With the FamilyFi app, or once FamilyFi's updater is set up, they install with a click.
 
@@ -85,6 +85,8 @@ Each person and group of things is a device in Home Assistant, under your Family
 | --- | --- |
 | **Blocked** switch | On pauses all internet for the group, as its Block button does in FamilyFi. Off unblocks it, as Unblock does. |
 | **Status** | Blocked, Unblocked or Online, as the group's card says. |
+| **Internet blocked** | On while all of the group's internet is off: paused, or an internet rule such as Bedtime is on now. |
+| **_Rule_ blocked**, one for each rule | On while that rule blocks the group now, named after the rule: **Streaming TV blocked**, **Social blocked**. One for each category, app or website rule the group has, with when it ends. |
 | **Ask waiting** | On while someone's ask for more time waits for an answer, with who asked, for what and for how long. |
 | **Ask** event | Fires once for each new ask, for automations. |
 
