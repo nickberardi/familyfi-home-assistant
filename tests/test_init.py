@@ -10,7 +10,7 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 
 from custom_components.familyfi.const import DOMAIN, SCAN_INTERVAL
 
@@ -349,8 +349,6 @@ async def test_a_rule_gone_while_home_assistant_was_off_takes_its_sensor(hass: H
     familyfi.groups[1] = group("g-tv", "TV", kind="things", status=card(internet=False, rules=[]))
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    from homeassistant.helpers import entity_registry as er
-
     assert er.async_get(hass).async_get("binary_sensor.tv_streaming_tv_blocked") is None
 
 

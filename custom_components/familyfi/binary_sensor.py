@@ -46,13 +46,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: FamilyFiConfigEntry, asy
         wanted = {f"{instance}_group_{group_id}_rule_{rule_id}_blocked" for group_id, rule_id in current}
         for registered in er.async_entries_for_config_entry(registry, entry.entry_id):
             unique_id = registered.unique_id
-            if (
-                registered.domain == "binary_sensor"
-                and unique_id.startswith(f"{instance}_group_")
-                and "_rule_" in unique_id
-                and unique_id.endswith("_blocked")
-                and unique_id not in wanted
-            ):
+            rule_sensor = any(unique_id.startswith(f"{instance}_group_{group_id}_rule_") for group_id in coordinator.data.groups)
+            if registered.domain == "binary_sensor" and rule_sensor and unique_id.endswith("_blocked") and unique_id not in wanted:
                 registry.async_remove(registered.entity_id)
         if new:
             async_add_entities(new)
