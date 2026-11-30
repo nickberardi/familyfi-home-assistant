@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CONF_INSTANCE_ID, DOMAIN
+from .const import CONF_INSTANCE_ID
 from .coordinator import FamilyFiConfigEntry, FamilyFiCoordinator
 from .display import card, rule_statuses
 from .entity import FamilyFiGroupEntity
@@ -38,14 +38,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: FamilyFiConfigEntry, asy
                 if (group_id, rule["id"]) not in rules:
                     rules.add((group_id, rule["id"]))
                     new.append(RuleBlocked(coordinator, group_id, rule["id"]))
-        # A rule deleted, or no longer covering the group, takes its sensor with it.
+        # A rule deleted, or no longer covering the group, takes its sensor with it, even one
+        # left from before Home Assistant last started.
+        rules.intersection_update(current)
         registry = er.async_get(hass)
         instance = entry.data[CONF_INSTANCE_ID]
-        for group_id, rule_id in rules - current:
-            rules.discard((group_id, rule_id))
-            entity_id = registry.async_get_entity_id("binary_sensor", DOMAIN, f"{instance}_group_{group_id}_rule_{rule_id}_blocked")
-            if entity_id:
-                registry.async_remove(entity_id)
+        wanted = {f"{instance}_group_{group_id}_rule_{rule_id}_blocked" for group_id, rule_id in current}
+        for registered in er.async_entries_for_config_entry(registry, entry.entry_id):
+            unique_id = registered.unique_id
+            if (
+                registered.domain == "binary_sensor"
+                and unique_id.startswith(f"{instance}_group_")
+                and "_rule_" in unique_id
+                and unique_id.endswith("_blocked")
+                and unique_id not in wanted
+            ):
+                registry.async_remove(registered.entity_id)
         if new:
             async_add_entities(new)
 
@@ -112,6 +120,7 @@ class RuleBlocked(FamilyFiGroupEntity, BinarySensorEntity):
     def __init__(self, coordinator: FamilyFiCoordinator, group_id: str, rule_id: str) -> None:
         super().__init__(coordinator, group_id, f"rule_{rule_id}_blocked")
         self.rule_id = rule_id
+        self._attr_translation_placeholders = {"name": self._rule_name()}
 
     @property
     def _rule(self) -> dict[str, Any] | None:
@@ -119,10 +128,18 @@ class RuleBlocked(FamilyFiGroupEntity, BinarySensorEntity):
             return None
         return next((rule for rule in rule_statuses(self.familyfi_group) if rule["id"] == self.rule_id), None)
 
-    @property
-    def translation_placeholders(self) -> dict[str, str]:
+    def _rule_name(self) -> str:
         rule = self._rule
-        return {"name": rule["name"] if rule else self.rule_id}
+        return rule["name"] if rule else self.rule_id
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        # A renamed rule renames its sensor: Home Assistant keeps an entity's name once worked out.
+        name = self._rule_name()
+        if self._rule is not None and name != self._attr_translation_placeholders["name"]:
+            self._attr_translation_placeholders = {"name": name}
+            self.__dict__.pop("name", None)
+        super()._handle_coordinator_update()
 
     @property
     def available(self) -> bool:

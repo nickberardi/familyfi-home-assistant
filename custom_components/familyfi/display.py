@@ -48,6 +48,6 @@ def unblock(group: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def rule_statuses(group: dict[str, Any]) -> list[dict[str, Any]]:
-    """Each category, app or website rule covering the group, by its own name, and whether it blocks now (from FamilyFi 2.2.1)."""
+    """Each category, app or website rule covering the group, by its own name, and whether it blocks now; empty from an older FamilyFi."""
     status = card(group)
     return list(status.get("rules") or []) if status else []
