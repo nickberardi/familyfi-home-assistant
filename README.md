@@ -5,7 +5,7 @@
 <h1 align="center">FamilyFi for Home Assistant</h1>
 
 <p align="center">
-  <strong>Your family's internet rules, right next to the lights and the thermostat.</strong>
+  <strong>Manage your family's internet from Home Assistant, in the same place as your lights and thermostat.</strong>
 </p>
 
 <p align="center">
@@ -15,16 +15,16 @@
   <a href="https://github.com/nickberardi/familyfi">FamilyFi on GitHub</a>
 </p>
 
-[FamilyFi](https://getfamilyfi.com) gives your household simple internet controls on the UniFi network you already have. This brings it into [Home Assistant](https://www.home-assistant.io). Turn the internet off for everyone at dinner with the same scene that dims the lights. Answer a request for more time from your phone's notification. Let the house pause the game console when the bedtime routine starts. And if Home Assistant is the computer that's always on in your home, run FamilyFi right inside it.
+[FamilyFi](https://getfamilyfi.com) gives your household internet controls on the UniFi network you already have. This brings it into [Home Assistant](https://www.home-assistant.io). Turn the internet off for everyone at dinner with the same scene that dims the lights. Answer a request for more time from your phone's notification. Let the house pause the game console when the bedtime routine starts. And if Home Assistant is the computer that's always on in your home, run FamilyFi right inside it.
 
 ## What you can do
 
-- **Block and unblock from anywhere in Home Assistant.** Each person and each group of things gets a **Blocked** switch, which is on whenever FamilyFi shows them as Blocked. Turn it off and it unblocks them, just like Unblock in FamilyFi. Turn it on and it blocks them again, just like Block: if their Block button rule, such as Streaming TV, was lifted, that rule goes back on; otherwise their internet pauses.
-- **Put the internet in your routines.** Pause everyone for dinner, unblock the TV when the chores list is done, or block the consoles when the bedtime scene runs. FamilyFi's actions work in any automation, script or dashboard.
+- **Block and unblock from anywhere in Home Assistant.** Each person and each group of things gets a **Blocked** switch, which is on whenever FamilyFi shows them as Blocked. Turn it off to unblock them, as Unblock does in FamilyFi. Turn it on to block them again, as Block does. If their Block button rule, such as Streaming TV, was lifted, that rule goes back on. Otherwise their internet pauses.
+- **Use FamilyFi in your automations.** FamilyFi's actions work in any automation, script or dashboard, so you can unblock the TV when the chores list is done.
 - **Answer asks from your phone.** When someone asks for more time in FamilyFi Me, your phone shows the ask with **30 minutes**, **1 hour** and **Not now**. Answer it anywhere and the notification clears itself.
 - **See what's on and off.** Each group's status reads the way its card does in FamilyFi: Blocked, Unblocked or Online. Every rule, such as Bedtime or Homework, has its own switch. Each group also shows which of its rules block it right now, by name, apart from whether its internet is off.
-- **Fix problems where you already look.** Anything Checkup finds shows up in Home Assistant's Repairs, and goes away once it's sorted.
-- **Stay up to date.** New FamilyFi releases appear in Home Assistant's Updates. With the FamilyFi app, or once FamilyFi's updater is set up, they install with a click.
+- **See Checkup's problems in Repairs.** Anything Checkup finds shows up in Home Assistant's Repairs, and goes away once it's fixed.
+- **Get FamilyFi updates in Home Assistant.** New FamilyFi releases appear in Home Assistant's Updates. With the FamilyFi app, or once FamilyFi's updater is set up, you can install them from there.
 
 ## Two ways to use it
 
@@ -69,13 +69,13 @@ Import a blueprint to send FamilyFi to your phone through the Home Assistant app
 | [Checkup problems on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fcheckup.yaml) | A new Checkup problem, opening Repairs. |
 | [Updates on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fupdate.yaml) | A new FamilyFi release, opening Updates. |
 
-## Good to know
+## How it works with FamilyFi
 
-- **It stays at home.** Home Assistant talks to FamilyFi only on your home network, never through remote access. The phone blueprints send their notifications through your Home Assistant app, as any Home Assistant notification goes.
-- **It acts as you.** Home Assistant connects as the administrator who made its code, and shows up on FamilyFi's Pair Device page. It can block, unblock, answer asks and install updates. It can't change accounts, your gateway settings or remote access.
-- **You can disconnect it anytime.** Removing the integration disconnects it from FamilyFi. Revoking Home Assistant on Pair Device does the same, and Home Assistant asks for a new code.
-- **Backups are whole.** With the FamilyFi app, Home Assistant's backups include FamilyFi. FamilyFi pauses for the few seconds a backup takes, and your gateway keeps every rule in force meanwhile. If a restored backup ends Home Assistant's sign-in, FamilyFi offers a fresh one, and a single click under **Settings → Devices & services** reconnects.
-- **Updates come through Home Assistant.** In the FamilyFi app, Home Assistant installs each new FamilyFi release from **Settings → Updates**, and FamilyFi leaves updating to it.
+- Home Assistant talks to FamilyFi only on your home network, never through remote access. The phone blueprints send their notifications through your Home Assistant app.
+- Home Assistant connects as the administrator who made its code, and shows up on FamilyFi's Pair Device page. It can block, unblock, answer asks and install updates. It can't change accounts, your gateway settings or remote access.
+- Removing the integration disconnects it from FamilyFi. Revoking Home Assistant on Pair Device does the same, and Home Assistant asks for a new code.
+- With the FamilyFi app, Home Assistant's backups include FamilyFi. Home Assistant stops FamilyFi for the few seconds a backup takes, and your gateway keeps every rule in force meanwhile. If a restored backup ends Home Assistant's sign-in, FamilyFi offers a new one. Choose **Submit** under **Settings → Devices & services** to connect it again.
+- In the FamilyFi app, Home Assistant installs each new FamilyFi release from **Settings → Updates**, and FamilyFi leaves updating to it.
 
 ## What it adds
 

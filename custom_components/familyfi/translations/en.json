@@ -49,7 +49,7 @@
       "invalid_code": "That isn't a FamilyFi pairing code. Copy the whole code from Connect Home Assistant.",
       "not_home_assistant_code": "That code isn't for Home Assistant. In FamilyFi, use Connect Home Assistant on Pair Device.",
       "other_household": "That code is from a different FamilyFi.",
-      "code_refused": "FamilyFi didn't accept that code. It may have been used already or expired; make a new one.",
+      "code_refused": "FamilyFi didn't accept that code. It may have been used already or expired. Make a new one.",
       "home_assistant_remote": "FamilyFi only connects Home Assistant on your home network, not through remote access.",
       "cannot_connect": "Home Assistant can't reach FamilyFi at that address."
     },
@@ -156,7 +156,7 @@
       "message": "Another rule blocks this group too. Unblock it instead."
     },
     "not_in_window": {
-      "message": "That rule isn't on now, so there's nothing to give time in."
+      "message": "That rule isn't blocking this group right now."
     },
     "not_paused": {
       "message": "This group isn't paused."
