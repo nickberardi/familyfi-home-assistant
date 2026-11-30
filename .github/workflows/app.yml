@@ -137,7 +137,7 @@ jobs:
           git switch -c "$branch"
           git commit -am "Offer FamilyFi $version in Home Assistant"
           git push --force origin "$branch"
-          body="Raises the FamilyFi app to $version, now on FamilyFi's :latest. Its image is built and pushed. Once this merges, Home Assistant offers the update."
+          body="Raises FamilyFi for Home Assistant to $version, now on FamilyFi's :latest. Its image is built and pushed. Once this merges, Home Assistant offers the update."
           node_id="$(jq -n --arg head "$branch" --arg title "Offer FamilyFi $version in Home Assistant" --arg body "$body" \
             '{base: "main", head: $head, title: $title, body: $body}' | api -X POST --data @- "$pulls" | jq -r .node_id)"
           # It merges itself once main's required checks pass, as Dependabot's PRs do.

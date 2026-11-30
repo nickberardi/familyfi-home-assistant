@@ -1,4 +1,4 @@
-# FamilyFi as a Home Assistant app. Home Assistant reads this file from this repository
+# FamilyFi for Home Assistant, the Home Assistant app that runs FamilyFi. Home Assistant reads this file from this repository
 # (repository.yaml at its root); the README says how to add it. The app workflow
 # builds the image from each FamilyFi release promoted to latest and raises `version` to match, so
 # Home Assistant offers each release as an update and installs it with its own Update button.
@@ -25,8 +25,8 @@ ports:
   7001/tcp: 7001
   7002/tcp: 7002
 ports_description:
-  7001/tcp: FamilyFi web app and the FamilyFi app on your home network
-  7002/tcp: Remote access, for a route you set up in Pair Device
+  7001/tcp: The FamilyFi website, and the FamilyFi app and FamilyFi Me at home
+  7002/tcp: FamilyFi's remote access port, for a route you set up under Pair Device → Remote access
 webui: "http://[HOST]:[PORT:7001]"
 # A running database can't be copied safely, so Home Assistant stops the app for each backup
 # (seconds for a household's database) and copies its stopped files. The gateway keeps every rule
