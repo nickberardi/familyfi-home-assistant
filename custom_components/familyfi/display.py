@@ -62,3 +62,9 @@ def unblock(group: dict[str, Any]) -> dict[str, Any] | None:
     """What the card's Unblock button sends now, or None while it shows no Unblock."""
     status = card(group)
     return status.get("unblock") if status else None
+
+
+def rule_statuses(group: dict[str, Any]) -> list[dict[str, Any]]:
+    """Each category, app or website rule covering the group, by its own name, and whether it blocks now (from FamilyFi 2.2.1)."""
+    status = card(group)
+    return list(status.get("rules") or []) if status else []

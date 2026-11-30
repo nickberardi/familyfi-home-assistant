@@ -92,6 +92,12 @@
     "binary_sensor": {
       "ask_waiting": {
         "name": "Ask waiting"
+      },
+      "internet_blocked": {
+        "name": "Internet blocked"
+      },
+      "rule_blocked": {
+        "name": "{name} blocked"
       }
     },
     "event": {

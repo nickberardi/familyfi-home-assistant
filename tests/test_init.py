@@ -315,3 +315,25 @@ async def test_diagnostics_leave_out_names_tokens_and_addresses(hass: HomeAssist
     text = str(await async_get_config_entry_diagnostics(hass, entry))
     for secret in ("Abby", "familyfi.local", INSTANCE, DEVICE, "bearer-1"):
         assert secret not in text
+
+
+async def test_internet_and_each_rule_have_their_own_blocked_sensor(hass: HomeAssistant, entry, familyfi: Household, freezer) -> None:
+    streaming = {"id": "r-streaming", "name": "Streaming TV", "blocking": True}
+    social = {"id": "r-social", "name": "Social", "blocking": False}
+    familyfi.groups[1] = group("g-tv", "TV", kind="things", status=card(internet=False, rules=[streaming, social]))
+    await setup(hass, entry)
+    assert hass.states.get("binary_sensor.tv_internet_blocked").state == "off"
+    assert hass.states.get("binary_sensor.tv_streaming_tv_blocked").state == "on"
+    assert hass.states.get("binary_sensor.tv_social_blocked").state == "off"
+    # A FamilyFi that sends neither field gets neither sensor.
+    assert hass.states.get("binary_sensor.abby_internet_blocked") is None
+
+    until = "2026-11-30T23:00:00.000Z"
+    familyfi.groups[1] = group(
+        "g-tv", "TV", kind="things", access="paused", status=card("paused", internet=True, rules=[{**social, "blocking": True, "until": until}])
+    )
+    await refresh(hass, freezer)
+    assert hass.states.get("binary_sensor.tv_internet_blocked").state == "on"
+    assert hass.states.get("binary_sensor.tv_social_blocked").attributes["until"] == until
+    # Streaming TV no longer covers TV: its sensor goes with it.
+    assert hass.states.get("binary_sensor.tv_streaming_tv_blocked") is None
