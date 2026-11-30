@@ -337,3 +337,28 @@ async def test_internet_and_each_rule_have_their_own_blocked_sensor(hass: HomeAs
     assert hass.states.get("binary_sensor.tv_social_blocked").attributes["until"] == until
     # Streaming TV no longer covers TV: its sensor goes with it.
     assert hass.states.get("binary_sensor.tv_streaming_tv_blocked") is None
+
+
+async def test_a_rule_gone_while_home_assistant_was_off_takes_its_sensor(hass: HomeAssistant, entry, familyfi: Household) -> None:
+    familyfi.groups[1] = group(
+        "g-tv", "TV", kind="things", status=card(internet=False, rules=[{"id": "r-streaming", "name": "Streaming TV", "blocking": True}])
+    )
+    await setup(hass, entry)
+    assert hass.states.get("binary_sensor.tv_streaming_tv_blocked").state == "on"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    familyfi.groups[1] = group("g-tv", "TV", kind="things", status=card(internet=False, rules=[]))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    from homeassistant.helpers import entity_registry as er
+
+    assert er.async_get(hass).async_get("binary_sensor.tv_streaming_tv_blocked") is None
+
+
+async def test_a_renamed_rule_renames_its_sensor(hass: HomeAssistant, entry, familyfi: Household, freezer) -> None:
+    familyfi.groups[1] = group(
+        "g-tv", "TV", kind="things", status=card(internet=False, rules=[{"id": "r-streaming", "name": "Streaming TV", "blocking": True}])
+    )
+    await setup(hass, entry)
+    familyfi.groups[1] = group("g-tv", "TV", kind="things", status=card(internet=False, rules=[{"id": "r-streaming", "name": "Movies", "blocking": True}]))
+    await refresh(hass, freezer)
+    assert hass.states.get("binary_sensor.tv_streaming_tv_blocked").attributes["friendly_name"] == "TV Movies blocked"

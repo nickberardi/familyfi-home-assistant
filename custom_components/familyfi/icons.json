@@ -13,7 +13,7 @@
     "binary_sensor": {
       "ask_waiting": { "default": "mdi:hand-back-left-outline", "state": { "on": "mdi:hand-back-left" } },
       "internet_blocked": { "default": "mdi:web", "state": { "on": "mdi:web-off" } },
-      "rule_blocked": { "default": "mdi:shield-off-outline", "state": { "on": "mdi:shield-check" } }
+      "rule_blocked": { "default": "mdi:shield-outline", "state": { "on": "mdi:shield-lock" } }
     },
     "event": {
       "ask": { "default": "mdi:hand-back-left" }
