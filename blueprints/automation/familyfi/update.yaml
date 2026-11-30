@@ -8,13 +8,16 @@ blueprint:
   input:
     update:
       name: FamilyFi update
-      description: The FamilyFi app's update, or the FamilyFi integration's when FamilyFi runs on its own computer.
+      description: >-
+        FamilyFi for Home Assistant's update, or the FamilyFi integration's when FamilyFi runs on its
+        own computer.
       selector:
         entity:
           filter:
             - domain: update
     phone:
       name: Phone
+      description: The phone that shows the update.
       selector:
         device:
           filter:
@@ -32,8 +35,10 @@ actions:
   - domain: mobile_app
     type: notify
     device_id: !input phone
-    title: FamilyFi {{ state_attr(trigger.entity_id, 'latest_version') }} is out
-    message: Install it from Settings in Home Assistant.
+    title: FamilyFi update ready
+    message: >-
+      FamilyFi {{ state_attr(trigger.entity_id, 'latest_version') }} is ready to install. Open Updates
+      in Home Assistant's Settings.
     data:
       tag: familyfi-update
       url: /config/updates

@@ -8,6 +8,7 @@ blueprint:
   input:
     phone:
       name: Phone
+      description: The phone that shows the problem.
       selector:
         device:
           filter:
@@ -31,7 +32,7 @@ actions:
   - domain: mobile_app
     type: notify
     device_id: !input phone
-    title: FamilyFi Checkup found a problem
+    title: Checkup found a problem
     message: Open Repairs in Home Assistant to see what it is and how to fix it.
     data:
       tag: "{{ 'familyfi-' ~ trigger.event.data.issue_id }}"

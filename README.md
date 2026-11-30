@@ -5,7 +5,7 @@
 <h1 align="center">FamilyFi for Home Assistant</h1>
 
 <p align="center">
-  <strong>Manage your family's internet from Home Assistant, in the same place as your lights and thermostat.</strong>
+  <strong>Block, pause and answer asks for more time from Home Assistant.</strong>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <a href="https://github.com/nickberardi/familyfi">FamilyFi on GitHub</a>
 </p>
 
-[FamilyFi](https://getfamilyfi.com) gives your household internet controls on the UniFi network you already have. This brings it into [Home Assistant](https://www.home-assistant.io). Turn the internet off for everyone at dinner with the same scene that dims the lights. Answer a request for more time from your phone's notification. Let the house pause the game console when the bedtime routine starts. And if Home Assistant is the computer that's always on in your home, run FamilyFi right inside it.
+[FamilyFi](https://getfamilyfi.com) lets you block and pause the internet on the UniFi network you already have. This brings it into [Home Assistant](https://www.home-assistant.io). Pause everyone at dinner with the same scene that dims the lights. Answer a request for more time from your phone's notification. Let the house pause the game console when the bedtime routine starts. And if Home Assistant is the computer that's always on in your home, run FamilyFi right inside it.
 
 ## What you can do
 
@@ -24,13 +24,13 @@
 - **Answer asks from your phone.** When someone asks for more time in FamilyFi Me, your phone shows the ask with **30 minutes**, **1 hour** and **Not now**. Answer it anywhere and the notification clears itself.
 - **See what's on and off.** Each group's status reads the way its card does in FamilyFi: Blocked, Unblocked or Online. Every rule, such as Bedtime or Homework, has its own switch. Each group also shows which of its rules block it right now, by name, apart from whether its internet is off.
 - **See Checkup's problems in Repairs.** Anything Checkup finds shows up in Home Assistant's Repairs, and goes away once it's fixed.
-- **Get FamilyFi updates in Home Assistant.** New FamilyFi releases appear in Home Assistant's Updates. With the FamilyFi app, or once FamilyFi's updater is set up, you can install them from there.
+- **Get FamilyFi updates in Home Assistant.** New FamilyFi releases appear in Home Assistant's Updates. With FamilyFi for Home Assistant, or once FamilyFi's updater is set up, you can install them from there.
 
 ## Two ways to use it
 
 **Already running FamilyFi?** Add the integration, and Home Assistant connects to the FamilyFi you have. It works with FamilyFi 2.2.0 or later, on your home network.
 
-**Starting fresh, with Home Assistant OS?** Install the FamilyFi app and FamilyFi runs inside Home Assistant, with its own database. Home Assistant backs it up, keeps it updated, and connects the integration without a code to copy.
+**Starting fresh, with Home Assistant OS?** Install FamilyFi for Home Assistant and FamilyFi runs inside Home Assistant, with its own database. Home Assistant backs it up, keeps it updated, and connects the integration without a code to copy.
 
 ## Get started
 
@@ -46,18 +46,18 @@
 
 You'll also find these steps in FamilyFi itself: on Pair Device, choose **Get it for Home Assistant**.
 
-With the FamilyFi app, skip step 4. Home Assistant shows **FamilyFi discovered** under **Settings → Devices & services**; choose **Add** and it connects as you.
+With FamilyFi for Home Assistant, skip step 4. Home Assistant shows **FamilyFi discovered** under **Settings → Devices & services**; choose **Add** and it connects as you.
 
 ### Run FamilyFi in Home Assistant
 
-[![Add the FamilyFi app repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant)
+[![Add the FamilyFi for Home Assistant repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant)
 
 1. **Add this repository** with the button, or under **Settings → Apps → Install app → ⋮ → Repositories**.
 2. **Install FamilyFi** and start it.
 3. **Open its web UI.** Create your administrator and connect your UniFi gateway, as in FamilyFi's [setup](https://github.com/nickberardi/familyfi/blob/main/docs/setup.md).
 4. **Add the integration** (above), and Home Assistant finds FamilyFi on its own within a few minutes.
 
-The FamilyFi app needs a UniFi console running UniFi Network, and Home Assistant OS on amd64 or aarch64. FamilyFi's web app is on port 7001 and remote access on 7002, as with any FamilyFi install, so the FamilyFi phone apps pair with it as usual.
+FamilyFi for Home Assistant needs a UniFi gateway running UniFi Network, and Home Assistant OS on amd64 or aarch64. FamilyFi's website is on port 7001 and its remote access port is 7002, as with any FamilyFi install, so the FamilyFi app and FamilyFi Me pair with it as usual.
 
 ## On your phone
 
@@ -65,17 +65,17 @@ Import a blueprint to send FamilyFi to your phone through the Home Assistant app
 
 | Blueprint | What it does |
 | --- | --- |
-| [Asks on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fask.yaml) | A request for more time, with **30 minutes**, **1 hour** and **Not now**. It clears from your phone once the ask is answered anywhere. |
-| [Checkup problems on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fcheckup.yaml) | A new Checkup problem, opening Repairs. |
-| [Updates on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fupdate.yaml) | A new FamilyFi release, opening Updates. |
+| [FamilyFi asks on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fask.yaml) | A request for more time, with **30 minutes**, **1 hour** and **Not now**. It clears from your phone once the ask is answered anywhere. |
+| [FamilyFi Checkup problems on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fcheckup.yaml) | A new Checkup problem, opening Repairs. |
+| [FamilyFi update on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fupdate.yaml) | A new FamilyFi release, opening Updates. |
 
 ## How it works with FamilyFi
 
 - Home Assistant talks to FamilyFi only on your home network, never through remote access. The phone blueprints send their notifications through your Home Assistant app.
-- Home Assistant connects as the administrator who made its code, and shows up on FamilyFi's Pair Device page. It can block, unblock, answer asks and install updates. It can't change accounts, your gateway settings or remote access.
+- Home Assistant connects as the administrator who made its code, and shows up on FamilyFi's Pair Device page. It can block, unblock, answer asks and install updates. It can't change accounts, gateway settings, remote access or paired devices.
 - Removing the integration disconnects it from FamilyFi. Revoking Home Assistant on Pair Device does the same, and Home Assistant asks for a new code.
-- With the FamilyFi app, Home Assistant's backups include FamilyFi. Home Assistant stops FamilyFi for the few seconds a backup takes, and your gateway keeps every rule in force meanwhile. If a restored backup ends Home Assistant's sign-in, FamilyFi offers a new code. Under **Settings → Devices & services**, open FamilyFi and choose **Submit** to connect it again.
-- In the FamilyFi app, Home Assistant installs each new FamilyFi release from **Settings → Updates**, and FamilyFi's own updater is off.
+- With FamilyFi for Home Assistant, Home Assistant's backups include FamilyFi. Home Assistant stops FamilyFi for the few seconds a backup takes, and your gateway keeps every rule in force meanwhile. A pause or allowance that ends during the backup ends when FamilyFi is back. If a restored backup ends Home Assistant's sign-in, FamilyFi offers a new code. Under **Settings → Devices & services**, open FamilyFi and choose **Submit** to connect it again.
+- With FamilyFi for Home Assistant, Home Assistant installs each new FamilyFi release from **Settings → Updates**, and FamilyFi's own updater is off.
 
 ## What it adds
 
@@ -96,18 +96,18 @@ Your FamilyFi itself has a switch for each rule, **Run Checkup**, Checkup's note
 
 | Action | |
 | --- | --- |
-| `familyfi.pause` | Pause the group's internet, for a time or until someone changes it. |
+| `familyfi.pause` | Pause the group's internet, for a time or until someone resumes it. |
 | `familyfi.extend`, `familyfi.resume` | Make a pause longer, or end it now. |
-| `familyfi.unblock` | Let the group back online, for a time or until someone changes it. |
+| `familyfi.unblock` | Lift whatever blocks the group now, as its Unblock does, for a time or until someone changes it. |
 | `familyfi.allow_rule` | Lift one rule for the group for a while. |
-| `familyfi.answer_ask`, `familyfi.decline_ask` | Answer an ask as you would in the FamilyFi app. A yes does what the group's **Unblock** does now. Give `ask_id` to answer only that ask, so an old notification never answers a newer one. |
+| `familyfi.answer_ask`, `familyfi.decline_ask` | Answer an ask as you would in FamilyFi. A yes does what the group's **Unblock** does now. Give `ask_id` to answer only that ask, so an old notification never answers a newer one. |
 
 ## For contributors
 
 | Path | |
 | --- | --- |
 | `custom_components/familyfi` | The integration. The Marketplace installs this folder; `hacs.json` names the repository. |
-| `familyfi` | The app: `config.yaml`, and a `Dockerfile` that adds PostgreSQL 18 to a FamilyFi release image. |
+| `familyfi` | FamilyFi for Home Assistant, the Home Assistant app: `config.yaml`, and a `Dockerfile` that adds PostgreSQL 18 to a FamilyFi release image. |
 | `repository.yaml` | Makes this repository an app repository. The `App` workflow adds it with the first image it builds. |
 | `blueprints` | The phone blueprints. |
 | `tests` | The integration's tests, with Home Assistant's own test harness. |

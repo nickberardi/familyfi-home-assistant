@@ -2,7 +2,7 @@ blueprint:
   name: FamilyFi asks on your phone
   description: >-
     When someone asks for more time in FamilyFi Me, your phone shows the ask with 30 minutes,
-    1 hour and Not now. Your answer goes to FamilyFi as if you'd tapped it in the FamilyFi app.
+    1 hour and Not now. Your answer goes to FamilyFi as if you'd answered there.
     Needs the Home Assistant app on your phone.
   domain: automation
   source_url: https://github.com/nickberardi/familyfi-home-assistant/blob/main/blueprints/automation/familyfi/ask.yaml
@@ -25,7 +25,9 @@ blueprint:
             - integration: mobile_app
     wait:
       name: Wait for an answer
-      description: How long the notification takes answers. An ask lasts an hour in FamilyFi.
+      description: >-
+        How long the notification waits for your answer. FamilyFi closes an ask after an hour,
+        unless you changed that under Pair FamilyFi Me → Asking for more time.
       default:
         minutes: 60
       selector:
@@ -47,10 +49,27 @@ actions:
   - variables:
       ask_id: "{{ trigger.to_state.attributes.ask_id }}"
       who: "{{ trigger.to_state.attributes.get('from') or 'Someone' }}"
-      wants: >-
-        {% set minutes = trigger.to_state.attributes.get('minutes') %}
-        {% set rule = trigger.to_state.attributes.get('rule') %}
-        {{ (rule ~ ' off' if rule else 'the internet back') ~ (' for ' ~ minutes ~ ' minutes' if minutes else '') }}
+      # On a shared Thing, `from` is the person who asked and `thing` is what they asked to use.
+      thing: "{{ trigger.to_state.attributes.get('thing') or '' }}"
+      rule: "{{ trigger.to_state.attributes.get('rule') or '' }}"
+      # "30 minutes", "1 hour", "1 hour 30 minutes", as FamilyFi writes a length.
+      length: >-
+        {% set m = trigger.to_state.attributes.get('minutes') or 0 %}
+        {% set h = m // 60 %}{% set r = m % 60 %}
+        {{ ([(h ~ (' hour' if h == 1 else ' hours')) if h else '', (r ~ (' minute' if r == 1 else ' minutes')) if r else ''] | select | join(' ')) }}
+      # The same words as FamilyFi's own alert for an ask.
+      title: >-
+        {% if trigger.to_state.attributes.get('about') == 'pause' %}
+        {{ (who ~ ' asked to unblock ' ~ thing if thing else who ~ ' asked to be unpaused') ~ (' for ' ~ length if length else '') }}
+        {% else %}
+        {{ who ~ ' asked for more time' ~ (' on ' ~ thing if thing else '') }}
+        {% endif %}
+      message: >-
+        {% if trigger.to_state.attributes.get('about') == 'pause' %}Open FamilyFi to answer.
+        {% elif length and rule %}{{ length }} off {{ rule }}.
+        {% elif rule %}Time off {{ rule }}.
+        {% elif length %}{{ length }} more.
+        {% else %}Open FamilyFi to answer.{% endif %}
       blocked_switch: >-
         {{ device_entities(device_id(trigger.entity_id)) | select('match', 'switch\.') | first }}
       ask_waiting: >-
@@ -62,8 +81,8 @@ actions:
   - domain: mobile_app
     type: notify
     device_id: !input phone
-    title: "{{ who }} is asking"
-    message: "{{ who }} would like {{ wants }}."
+    title: "{{ title }}"
+    message: "{{ message }}"
     data:
       tag: "{{ tag }}"
       actions:
@@ -86,7 +105,7 @@ actions:
         event_type: mobile_app_notification_action
         event_data:
           action: "{{ not_now }}"
-      # Answered on another phone or in the FamilyFi app, or the ask closed.
+      # Answered on another phone or in FamilyFi, or the ask closed.
       - trigger: template
         value_template: "{{ is_state(ask_waiting, 'off') }}"
     timeout: !input wait

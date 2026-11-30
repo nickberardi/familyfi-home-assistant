@@ -62,14 +62,20 @@ def waiting(group: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def ask_attributes(coordinator: FamilyFiCoordinator, group: dict[str, Any], ask: dict[str, Any]) -> dict[str, Any]:
-    """What was asked, for a notification: who, about what, for how long, and until when it waits."""
+    """What was asked, for a notification: who, about what, for how long, and until when it waits.
+
+    On a shared Thing `from` is the person who asked and `thing` is the Thing, so a notification
+    says what they asked to use; on a person's own group `thing` is None.
+    """
     rule = coordinator.data.rules.get(ask.get("ruleId") or "")
+    asker = (ask.get("from") or {}).get("name")
     return {
         "ask_id": ask["id"],
         "about": ask.get("about"),
         "rule": rule["name"] if rule else None,
         "minutes": ask.get("minutes"),
-        "from": (ask.get("from") or {}).get("name") or group["name"],
+        "from": asker or group["name"],
+        "thing": group["name"] if asker else None,
         "asked_at": ask.get("at"),
         "expires_at": ask.get("expiresAt"),
     }

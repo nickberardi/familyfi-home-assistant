@@ -13,12 +13,12 @@
         }
       },
       "hassio_confirm": {
-        "title": "Connect the FamilyFi app",
-        "description": "Home Assistant found the FamilyFi app ({name}). Connect it to control FamilyFi from Home Assistant."
+        "title": "Connect FamilyFi for Home Assistant",
+        "description": "Home Assistant found FamilyFi for Home Assistant ({name}). Connect it to control FamilyFi from Home Assistant."
       },
       "reauth_confirm": {
         "title": "Connect FamilyFi again",
-        "description": "Home Assistant was disconnected from FamilyFi: it was removed on Pair Device, went unused for 90 days, or a backup brought back an older sign-in. Paste a new code from Connect Home Assistant on Pair Device.",
+        "description": "Home Assistant was disconnected from FamilyFi. It was revoked on Pair Device, went unused for 90 days, or a backup brought back an older sign-in. Paste a new code from Connect Home Assistant on Pair Device.",
         "data": {
           "pairing_code": "Pairing code"
         }
@@ -34,22 +34,22 @@
         }
       },
       "hassio_code": {
-        "title": "Connect the FamilyFi app",
-        "description": "The FamilyFi app has no administrator yet, or its code was refused. In Settings, Apps, open FamilyFi and choose Open web UI. Create your administrator or sign in, go to Pair Device, choose Connect Home Assistant, and paste the pairing code here.",
+        "title": "Connect FamilyFi for Home Assistant",
+        "description": "FamilyFi for Home Assistant has no administrator yet, or its code was refused. In Settings → Apps, open FamilyFi and choose Open web UI. Create your administrator or sign in, go to Pair Device, choose Connect Home Assistant, and paste the pairing code here.",
         "data": {
           "pairing_code": "Pairing code"
         }
       },
       "reauth_app": {
         "title": "Connect FamilyFi again",
-        "description": "Home Assistant was disconnected from {name}, the FamilyFi app: a backup may have brought back an older sign-in. Choose Submit to connect it again as before."
+        "description": "Home Assistant was disconnected from {name}, which runs in FamilyFi for Home Assistant. A backup may have brought back an older sign-in. Choose Submit to connect it again as before."
       }
     },
     "error": {
       "invalid_code": "That isn't a FamilyFi pairing code. Copy the whole code from Connect Home Assistant.",
       "not_home_assistant_code": "That code isn't for Home Assistant. In FamilyFi, use Connect Home Assistant on Pair Device.",
       "other_household": "That code is from a different FamilyFi.",
-      "code_refused": "FamilyFi didn't accept that code. It may have been used already or expired. Make a new one.",
+      "code_refused": "FamilyFi didn't accept that code. It was used already or has expired. Make a new one with Connect Home Assistant.",
       "home_assistant_remote": "FamilyFi only connects Home Assistant on your home network, not through remote access.",
       "cannot_connect": "Home Assistant can't reach FamilyFi at that address."
     },
@@ -58,7 +58,7 @@
       "reauth_successful": "FamilyFi is connected again.",
       "reconfigure_successful": "FamilyFi's address is saved.",
       "other_household": "That is a different FamilyFi.",
-      "cannot_connect": "Home Assistant can't reach the FamilyFi app."
+      "cannot_connect": "Home Assistant can't reach FamilyFi for Home Assistant."
     }
   },
   "entity": {
@@ -126,11 +126,11 @@
   "issues": {
     "checkup_problem": {
       "title": "{title}",
-      "description": "FamilyFi's Checkup found this on your network. Open Checkup in FamilyFi to see why it matters and how to change it: {url}\n\nThis goes away on its own once FamilyFi no longer finds it."
+      "description": "FamilyFi's Checkup found this on your network. Open Checkup in FamilyFi to see why it matters and how to fix it: {url}\n\nThis goes away on its own once FamilyFi no longer finds it."
     },
     "update_familyfi": {
       "title": "Update FamilyFi",
-      "description": "This FamilyFi runs API {version}, and Home Assistant needs {needed} or later to show each group as the FamilyFi app does and to answer asks. Update FamilyFi to its latest release."
+      "description": "This FamilyFi is on {version}. Home Assistant needs {needed} or later to show each group as FamilyFi does and to answer asks. Update FamilyFi to its latest release."
     }
   },
   "exceptions": {
@@ -141,7 +141,7 @@
       "message": "FamilyFi didn't do that: {message}"
     },
     "home_assistant_scope": {
-      "message": "FamilyFi doesn't let Home Assistant do that. Do it in the FamilyFi app."
+      "message": "FamilyFi doesn't let Home Assistant do that. Do it in FamilyFi."
     },
     "home_assistant_remote": {
       "message": "FamilyFi only answers Home Assistant on your home network."
@@ -174,7 +174,7 @@
       "message": "The FamilyFi demo doesn't allow that."
     },
     "updater_not_configured": {
-      "message": "FamilyFi's installer isn't set up, so FamilyFi can't update itself."
+      "message": "FamilyFi's updater isn't set up, so FamilyFi can't install updates itself."
     },
     "no_update_available": {
       "message": "FamilyFi is up to date."
@@ -198,7 +198,7 @@
       "message": "{entity} isn't a group's Blocked switch."
     },
     "nothing_to_unblock": {
-      "message": "{group}'s card has no Unblock now, so there's nothing to say yes with. Answer in the FamilyFi app."
+      "message": "{group}'s card has no Unblock now, so there's nothing to say yes with. Answer in FamilyFi."
     }
   },
   "services": {
@@ -264,7 +264,7 @@
     },
     "answer_ask": {
       "name": "Say yes to an ask",
-      "description": "Says yes to the person waiting on this group, as a parent does in the app.",
+      "description": "Says yes to the person waiting on this group, as you would in FamilyFi.",
       "fields": {
         "duration": {
           "name": "For",

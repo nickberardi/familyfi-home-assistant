@@ -117,6 +117,26 @@ async def test_an_ask_fires_one_event(hass: HomeAssistant, entry, familyfi, hous
     assert hass.states.get("event.abby_ask").state == first.state
 
 
+async def test_an_ask_on_a_shared_thing_names_the_thing(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    """On a shared Thing the ask is from a person about the Thing, so a notification can say both."""
+    await setup(hass, entry)
+    assert hass.states.get("event.abby_ask").attributes.get("thing") is None
+    household.groups[1] = group(
+        "g-tv",
+        "TV",
+        kind="things",
+        access="blocked",
+        ask={"id": "ask-t", "about": "pause", "from": {"groupId": "g-abby", "name": "Abby"}, "state": "waiting", "at": "2026-11-29T01:00:00.000Z"},
+    )
+    household.groups[0] = group("g-abby", "Abby", access="paused", ask={"id": "ask-a", "about": "pause", "state": "waiting", "at": "2026-11-29T01:00:00.000Z"})
+    await refresh(hass, freezer)
+    shared = hass.states.get("event.tv_ask").attributes
+    assert (shared["from"], shared["thing"]) == ("Abby", "TV")
+    assert hass.states.get("binary_sensor.tv_ask_waiting").attributes["thing"] == "TV"
+    own = hass.states.get("event.abby_ask").attributes
+    assert (own["from"], own["thing"]) == ("Abby", None)
+
+
 WAITING = {"about": "pause", "minutes": 30, "state": "waiting", "at": "2026-11-29T01:00:00.000Z"}
 
 
