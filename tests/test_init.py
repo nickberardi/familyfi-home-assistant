@@ -50,6 +50,28 @@ async def test_switch_pauses_and_unblocks(hass: HomeAssistant, entry, familyfi, 
     ]
 
 
+async def test_switch_follows_the_block_button_default(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    # TV's Streaming TV rule is its Block button default: Blocked while it blocks, though TV has the internet.
+    default = {"ruleId": "r-tv", "name": "Streaming TV"}
+    household.groups[1] = group("g-tv", "TV", kind="things", status=card(badge="blocked", blocked=True, unblock={"run": "pauseRule", **default}))
+    await setup(hass, entry)
+    assert hass.states.get("switch.tv_blocked").state == "on"
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.tv_blocked"}, blocking=True)
+    assert household.writes[-1][1] == "/api/v1/groups/g-tv/unblock"
+
+    # Lifted for TV: on puts Streaming TV back, by the lift's own undo, as FamilyFi says.
+    household.groups[1] = group("g-tv", "TV", kind="things", status=card(badge="unblocked", block={"run": "resumeRule", **default}))
+    await refresh(hass, freezer)
+    assert hass.states.get("switch.tv_blocked").state == "off"
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.tv_blocked"}, blocking=True)
+    assert household.writes[-1][1] == "/api/v1/groups/g-tv/rules/r-tv/resume"
+
+    household.groups[1] = group("g-tv", "TV", kind="things", status=card(badge="unblocked", block={"run": "resume"}))
+    await refresh(hass, freezer)
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.tv_blocked"}, blocking=True)
+    assert household.writes[-1][1] == "/api/v1/groups/g-tv/unblock/end"
+
+
 async def test_actions_send_familyfi_times(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
     await setup(hass, entry)
     await hass.services.async_call(DOMAIN, "pause", {"entity_id": "switch.abby_blocked", "duration": {"minutes": 30}}, blocking=True)

@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 from .actions import write
 from .api import wire_time
 from .coordinator import FamilyFiConfigEntry, FamilyFiCoordinator
-from .display import block_switch_on, card, unblock
+from .display import block_path, block_switch_on, card, unblock
 from .entity import FamilyFiEntity, FamilyFiGroupEntity
 
 PARALLEL_UPDATES = 1
@@ -47,7 +47,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: FamilyFiConfigEntry, asy
 
 
 class BlockedSwitch(FamilyFiGroupEntity, SwitchEntity):
-    """The group's internet, as the Control Center switch: on pauses all internet, off unblocks."""
+    """The group's Blocked switch, as FamilyFi's card badge: on while it reads Blocked.
+
+    Off is the group's unblock, which lifts its Block button default too. On makes it Blocked again:
+    it puts a lifted default back, or else pauses all internet (`block_path`).
+    """
 
     _attr_translation_key = "blocked"
 
@@ -59,7 +63,7 @@ class BlockedSwitch(FamilyFiGroupEntity, SwitchEntity):
         return block_switch_on(self.familyfi_group)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await write(self.coordinator, "POST", f"/api/v1/groups/{self.group_id}/rules/internet/pause", {})
+        await write(self.coordinator, "POST", block_path(self.familyfi_group), {})
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await write(self.coordinator, "POST", f"/api/v1/groups/{self.group_id}/unblock", {})

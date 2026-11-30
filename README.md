@@ -19,7 +19,7 @@
 
 ## What you can do
 
-- **Block and unblock from anywhere in Home Assistant.** Each person and each group of things gets a **Blocked** switch. Turn it on and their internet pauses, just like the Block button in FamilyFi. Turn it off and they're back online.
+- **Block and unblock from anywhere in Home Assistant.** Each person and each group of things gets a **Blocked** switch, which is on whenever FamilyFi shows them as Blocked. Turn it off and it unblocks them, just like Unblock in FamilyFi. Turn it on and it blocks them again, just like Block: if the group has a Block button rule, such as Streaming TV, that rule goes back on; otherwise their internet pauses.
 - **Put the internet in your routines.** Pause everyone for dinner, unblock the TV when the chores list is done, or block the consoles when the bedtime scene runs. FamilyFi's actions work in any automation, script or dashboard.
 - **Answer asks from your phone.** When someone asks for more time in FamilyFi Me, your phone shows the ask with **30 minutes**, **1 hour** and **Not now**. Answer it anywhere and the notification clears itself.
 - **See what's on and off.** Each group's status reads the way its card does in FamilyFi: Blocked, Unblocked or Online. Every rule, such as Bedtime or Homework, has its own switch.
@@ -83,7 +83,7 @@ Each person and group of things is a device in Home Assistant, under your Family
 
 | Entity | What it does |
 | --- | --- |
-| **Blocked** switch | On pauses all internet for the group, as its Block button does in FamilyFi. Off unblocks it, as Unblock does. |
+| **Blocked** switch | On while the group's card in FamilyFi says Blocked, including while its Block button rule (say Streaming TV) blocks it. On blocks it as Block does in FamilyFi: it puts that rule back if it was lifted, or else pauses all internet. Off unblocks it, as Unblock does. |
 | **Status** | Blocked, Unblocked or Online, as the group's card says. |
 | **Ask waiting** | On while someone's ask for more time waits for an answer, with who asked, for what and for how long. |
 | **Ask** event | Fires once for each new ask, for automations. |

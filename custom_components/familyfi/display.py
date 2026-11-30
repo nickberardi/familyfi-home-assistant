@@ -1,8 +1,10 @@
 """What a group card says: its badge, its status line and its Blocked switch.
 
 FamilyFi draws them (`GET /groups?include=status`, from API 2.2.0), so Home Assistant shows exactly
-what the FamilyFi app shows. An older FamilyFi sends no status: the switch then follows its access
-state, and Repairs asks for an update.
+what the FamilyFi app shows. Blocked means what the card's badge means: the group is in the state its
+Block button puts it in, so a group whose Block button default (say Streaming TV) blocks it is
+Blocked, though it still has the internet. An older FamilyFi sends no status: the switch then follows
+its access state, and Repairs asks for an update.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ def card(group: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def block_switch_on(group: dict[str, Any]) -> bool:
-    """Whether the group's Blocked switch is on: exactly when its internet is off."""
+    """Whether the group's Blocked switch is on: exactly when its card's badge reads Blocked."""
     status = card(group)
     if status is not None:
         return bool(status.get("blocked"))
@@ -39,6 +41,21 @@ def status_line(group: dict[str, Any]) -> str | None:
     """The line under the card's name."""
     status = card(group)
     return status.get("line") if status else None
+
+
+def block_path(group: dict[str, Any]) -> str:
+    """What turning the Blocked switch on sends, as FamilyFi says (`status.block`).
+
+    It puts a Block button default lifted for the group back, or ends a pause's break, so the group
+    reads Blocked again; otherwise, and on a FamilyFi that doesn't say, it pauses all internet.
+    """
+    group_path = f"/api/v1/groups/{group['id']}"
+    block = (card(group) or {}).get("block") or {}
+    if block.get("run") == "resume":
+        return f"{group_path}/unblock/end"
+    if block.get("run") == "resumeRule" and block.get("ruleId"):
+        return f"{group_path}/rules/{block['ruleId']}/resume"
+    return f"{group_path}/rules/internet/pause"
 
 
 def unblock(group: dict[str, Any]) -> dict[str, Any] | None:
