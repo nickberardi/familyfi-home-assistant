@@ -26,7 +26,10 @@ app (pairing Home Assistant automatically, turning FamilyFi's own updater off) l
 - **The integration has its own version** in `custom_components/familyfi/manifest.json`; raising it
   on `main` publishes a release. `const.py`'s `MIN_API_VERSION` names the oldest FamilyFi API it
   reads.
-- Copy is plain and written for parents. Say "person", never "child", in anything a household reads.
+- Copy is plain and written for parents, and warm. When a line is about children (FamilyFi Me, asks
+  for more time), say your child or a name; where it could be an adult (a group, a family member's
+  card), say family member or your family. A bare "person" reads sterile and a bare "someone" cold.
+  FamilyFi's `docs/voice.md` has the full word list.
 - Public issues and comments never mention costs, prices or other private details.
 
 ## Checks

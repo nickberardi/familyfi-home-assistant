@@ -1,7 +1,7 @@
 blueprint:
   name: FamilyFi asks on your phone
   description: >-
-    When someone asks for more time in FamilyFi Me, your phone shows the ask with 30 minutes,
+    When your child asks for more time in FamilyFi Me, your phone shows the ask with 30 minutes,
     1 hour and Not now. Your answer goes to FamilyFi as if you'd answered there.
     Needs the Home Assistant app on your phone.
   domain: automation
@@ -9,7 +9,7 @@ blueprint:
   input:
     asks:
       name: Asks
-      description: The Ask entity of each person, and each group of things shared with them, whose asks you want on your phone.
+      description: The Ask entity of each family member, and each group of things shared with them, whose asks you want on your phone.
       selector:
         entity:
           filter:
@@ -48,8 +48,8 @@ conditions:
 actions:
   - variables:
       ask_id: "{{ trigger.to_state.attributes.ask_id }}"
-      who: "{{ trigger.to_state.attributes.get('from') or 'Someone' }}"
-      # On a shared Thing, `from` is the person who asked and `thing` is what they asked to use.
+      who: "{{ trigger.to_state.attributes.get('from') or 'Your child' }}"
+      # On a shared Thing, `from` is the child who asked and `thing` is what they asked to use.
       thing: "{{ trigger.to_state.attributes.get('thing') or '' }}"
       rule: "{{ trigger.to_state.attributes.get('rule') or '' }}"
       # "30 minutes", "1 hour", "1 hour 30 minutes", as FamilyFi writes a length.
