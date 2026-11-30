@@ -15,7 +15,7 @@
   <a href="https://github.com/nickberardi/familyfi">FamilyFi on GitHub</a>
 </p>
 
-[FamilyFi](https://getfamilyfi.com) lets you block and pause the internet on the UniFi network you already have. This brings it into [Home Assistant](https://www.home-assistant.io). Pause everyone at dinner with the same scene that dims the lights. Answer a request for more time from your phone's notification. Let the house pause the game console when the bedtime routine starts. And if Home Assistant is the computer that's always on in your home, run FamilyFi right inside it.
+[FamilyFi](https://getfamilyfi.com) lets you block and pause the internet on the UniFi network you already have. This brings it into [Home Assistant](https://www.home-assistant.io), so you can pause everyone at dinner with the same scene that dims the lights. If Home Assistant is the computer that's always on in your home, you can run FamilyFi inside it.
 
 ## What you can do
 

@@ -1,4 +1,4 @@
-# FamilyFi for Home Assistant: FamilyFi as a Home Assistant app. Home Assistant reads this file from this repository
+# FamilyFi for Home Assistant, the Home Assistant app that runs FamilyFi. Home Assistant reads this file from this repository
 # (repository.yaml at its root); the README says how to add it. The app workflow
 # builds the image from each FamilyFi release promoted to latest and raises `version` to match, so
 # Home Assistant offers each release as an update and installs it with its own Update button.

@@ -3,8 +3,8 @@
 Instructions for coding agents (Codex, Claude Code) working in this repository; `CLAUDE.md` imports
 this file. The [README](README.md) is for households and says what each folder is.
 
-This repository holds the FamilyFi Home Assistant integration, the FamilyFi app (FamilyFi running
-inside Home Assistant) and the phone blueprints. FamilyFi itself, its API and the server side of the
+This repository holds the FamilyFi Home Assistant integration, FamilyFi for Home Assistant (the
+Home Assistant app that runs FamilyFi) and the phone blueprints. FamilyFi itself, its API and the server side of the
 app (pairing Home Assistant automatically, turning FamilyFi's own updater off) live in
 [familyfi](https://github.com/nickberardi/familyfi). Read its `AGENTS.md`, `docs/api.md` and
 `openapi/familyfi.v1.yaml` before changing what the integration calls.

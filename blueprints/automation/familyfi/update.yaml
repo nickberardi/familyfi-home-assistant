@@ -37,8 +37,8 @@ actions:
     device_id: !input phone
     title: FamilyFi update ready
     message: >-
-      FamilyFi {{ state_attr(trigger.entity_id, 'latest_version') }} is ready to install. Open Updates
-      in Home Assistant's Settings.
+      FamilyFi {{ state_attr(trigger.entity_id, 'latest_version') }} is ready to install. Open Settings →
+      Updates in Home Assistant.
     data:
       tag: familyfi-update
       url: /config/updates

@@ -14,7 +14,7 @@
       },
       "hassio_confirm": {
         "title": "Connect FamilyFi for Home Assistant",
-        "description": "Home Assistant found FamilyFi for Home Assistant ({name}). Connect it to control FamilyFi from Home Assistant."
+        "description": "Home Assistant found {name} running in FamilyFi for Home Assistant. Connect it to control FamilyFi from Home Assistant."
       },
       "reauth_confirm": {
         "title": "Connect FamilyFi again",
@@ -42,7 +42,7 @@
       },
       "reauth_app": {
         "title": "Connect FamilyFi again",
-        "description": "Home Assistant was disconnected from {name}, which runs in FamilyFi for Home Assistant. A backup may have brought back an older sign-in. Choose Submit to connect it again as before."
+        "description": "Home Assistant was disconnected from {name} in FamilyFi for Home Assistant. A backup may have brought back an older sign-in. Choose Submit to connect it again as before."
       }
     },
     "error": {

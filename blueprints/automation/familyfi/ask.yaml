@@ -9,7 +9,7 @@ blueprint:
   input:
     asks:
       name: Asks
-      description: The Ask entity of each person whose asks you want on your phone.
+      description: The Ask entity of each person, and each group of things shared with them, whose asks you want on your phone.
       selector:
         entity:
           filter:
