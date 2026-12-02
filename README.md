@@ -57,7 +57,7 @@ With FamilyFi for Home Assistant, skip step 4. Home Assistant shows **FamilyFi d
 3. **Open its web UI.** Create your administrator and connect your UniFi gateway, as in FamilyFi's [setup](https://github.com/nickberardi/familyfi/blob/main/docs/setup.md).
 4. **Add the integration** (above), and Home Assistant finds FamilyFi on its own within a few minutes.
 
-FamilyFi for Home Assistant needs a UniFi gateway running UniFi Network, and Home Assistant OS on amd64 or aarch64. FamilyFi's website is on port 7001 and its remote access port is 7002, as with any FamilyFi install, so the FamilyFi app and FamilyFi Me pair with it as usual.
+FamilyFi for Home Assistant needs a UniFi gateway running UniFi Network, and Home Assistant OS on amd64 or aarch64. FamilyFi's website is on port 7001 and its remote access port is 7002. The FamilyFi app and FamilyFi Me reach it on home Wi-Fi on port 7003, at the address set under In-home access, as with any FamilyFi install. Keep 7003 at 7003 in Home Assistant's network settings: phones are given that port number.
 
 ## On your phone
 

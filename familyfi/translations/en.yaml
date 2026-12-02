@@ -1,3 +1,4 @@
 network:
-  7001/tcp: The FamilyFi website, and the FamilyFi app and FamilyFi Me at home
+  7001/tcp: The FamilyFi website
   7002/tcp: FamilyFi's remote access port, for a route you set up under Pair Device → Remote access
+  7003/tcp: The FamilyFi app and FamilyFi Me on home Wi-Fi (keep it at 7003)

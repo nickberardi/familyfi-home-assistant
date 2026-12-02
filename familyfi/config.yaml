@@ -24,9 +24,14 @@ discovery:
 ports:
   7001/tcp: 7001
   7002/tcp: 7002
+  # The home route: phones reach FamilyFi on home Wi-Fi at https://<In-home access host>:7003 and
+  # trust it by its pinned certificate. Phones are given this port number, so it must stay 7003 on
+  # the host too. It is not served through Ingress.
+  7003/tcp: 7003
 ports_description:
-  7001/tcp: The FamilyFi website, and the FamilyFi app and FamilyFi Me at home
+  7001/tcp: The FamilyFi website
   7002/tcp: FamilyFi's remote access port, for a route you set up under Pair Device → Remote access
+  7003/tcp: The FamilyFi app and FamilyFi Me on home Wi-Fi (keep it at 7003)
 webui: "http://[HOST]:[PORT:7001]"
 # A running database can't be copied safely, so Home Assistant stops the app for each backup
 # (seconds for a household's database) and copies its stopped files. The gateway keeps every rule
