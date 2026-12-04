@@ -18,7 +18,11 @@ app (pairing Home Assistant automatically, turning FamilyFi's own updater off) l
   does come from the server's group card status (`include=status`). Shared logic is written in
   familyfi.
 - **Polling stays light.** The integration reads every 30
-  seconds and right after an action; reads touch FamilyFi's database only.
+  seconds and right after an action; reads touch FamilyFi's database only. The one exception is
+  FamilyFi's installer (`GET /api/v1/settings/update`), which also asks the Watchtower updater beside
+  FamilyFi and may ask GitHub: it is read only while a release is offered, at most every half hour,
+  and every 30 seconds only while an install runs (then FamilyFi skips GitHub, and settles the run
+  within 30 minutes).
 - **The app runs a promoted FamilyFi release, by digest.** Its `version` equals that release, set
   only by the `App` workflow's PR; never raise it by hand past FamilyFi's `latest`. FamilyFi 2.2.0 is
   the first release it runs, and `repository.yaml`, which lists the app in Home Assistant, is added by
