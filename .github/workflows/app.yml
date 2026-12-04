@@ -116,8 +116,11 @@ jobs:
           # Home Assistant shows the app's changelog with the update, so the release's notes go there.
           # FamilyFi's releases are public: read them without a token.
           notes="$RUNNER_TEMP/release-notes.md"
-          curl -fsS -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/nickberardi/familyfi/releases/tags/$TAG" | jq -r '.body // ""' > "$notes"
+          release="$RUNNER_TEMP/release.json"
+          curl -fsS -H "Accept: application/vnd.github+json" -o "$release" \
+            "https://api.github.com/repos/nickberardi/familyfi/releases/tags/$TAG" \
+            || { echo "::error::Could not read FamilyFi's $TAG release notes for the app's changelog"; exit 1; }
+          jq -r '.body // ""' "$release" > "$notes"
           .github/app-changelog.sh "$version" "$notes"
           git add familyfi/CHANGELOG.md
           # Home Assistant lists the app only from the first release whose image exists.

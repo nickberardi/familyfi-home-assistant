@@ -22,7 +22,7 @@ fi
   printf '# Changelog\n\n## %s\n\n' "$version"
   # GitHub keeps a body edited on its website with CRLF line ends.
   tr -d '\r' < "$notes" \
-    | grep -v '^Image: ' \
+    | { grep -v '^Image: ' || true; } \
     | sed 's/^#/##/' \
     | awk 'NF { while (blank-- > 0) print ""; print; blank = 0; seen = 1; next } seen { blank++ }'
   printf '\n[FamilyFi %s on GitHub](https://github.com/nickberardi/familyfi/releases/tag/v%s)\n' "$version" "$version"
