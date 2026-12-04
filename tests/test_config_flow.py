@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
-from custom_components.familyfi.const import CONF_DEVICE_ID, CONF_FROM_APP, CONF_INSTANCE_ID, DOMAIN
+from custom_components.familyfi.const import CONF_DEVICE_ID, CONF_FROM_APP, CONF_INSTANCE_ID, DOMAIN, INTEGRATION_VERSION
 
 from conftest import DEVICE, INSTANCE, URL, Household, pairing_code
 
@@ -27,7 +27,7 @@ async def test_pairs_with_a_full_access_code(hass: HomeAssistant, familyfi: Hous
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "The Household"
     assert result["data"] == {"url": URL, CONF_DEVICE_ID: DEVICE, CONF_INSTANCE_ID: INSTANCE, CONF_FROM_APP: False}
-    assert familyfi.claims == [{"token": "secret", "deviceName": "Home Assistant"}]
+    assert familyfi.claims == [{"token": "secret", "deviceName": "Home Assistant", "appVersion": INTEGRATION_VERSION}]
     # The sign-in is kept before the entry exists, so a restart never loses it.
     assert hass_storage[f"familyfi.{INSTANCE}"]["data"]["refresh_token"] == "refresh-1"
 

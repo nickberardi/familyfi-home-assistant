@@ -79,6 +79,8 @@ class Household:
         self.writes: list[tuple[str, str, Any]] = []
         self.claims: list[Any] = []
         self.answers: dict[tuple[str, str], tuple[int, Any]] = {}
+        # What was sent to each changed answer, in order.
+        self.answered: list[tuple[str, str, Any]] = []
         self.scope = "home-assistant:full"
         self.api_version = "2.2.0"
 
@@ -97,6 +99,7 @@ def familyfi(household: Household, aioclient_mock: AiohttpClientMocker) -> House
         method, path = method.upper(), url.path
         if (method, path) in household.answers:
             status, body = household.answers[(method, path)]
+            household.answered.append((method, path, data))
             return AiohttpClientMockResponse(method, url, status=status, json=body)
         reads = {
             "/api/v1/connection/identity": lambda: {"instanceId": INSTANCE, "keyFingerprint": FINGERPRINT, "householdName": "The Household"},
