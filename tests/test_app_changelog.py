@@ -42,3 +42,8 @@ def test_the_app_ships_with_its_version_in_the_changelog() -> None:
     config = (ROOT / "familyfi" / "config.yaml").read_text()
     version = next(line.split('"')[1] for line in config.splitlines() if line.startswith("version:"))
     assert f"\n## {version}\n" in (ROOT / "familyfi" / "CHANGELOG.md").read_text()
+
+
+def test_a_release_with_no_notes_still_gets_its_version(tmp_path: Path) -> None:
+    text = add(tmp_path, "2.2.6", "Image: `ghcr.io/nickberardi/familyfi@sha256:abc`\n")
+    assert text == ("# Changelog\n\n## 2.2.6\n\n\n[FamilyFi 2.2.6 on GitHub](https://github.com/nickberardi/familyfi/releases/tag/v2.2.6)\n")
