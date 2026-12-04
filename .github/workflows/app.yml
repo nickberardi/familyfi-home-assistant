@@ -3,8 +3,8 @@ name: App
 # Builds the FamilyFi app's image (familyfi/) from a promoted FamilyFi release's image, by digest,
 # adding the PostgreSQL server an app needs, and tags it with the release's full version: Home
 # Assistant pulls the tag its app version names, and offers an update only when that version
-# changes. Then it opens a PR raising the app's version to the release, which merges itself once
-# main's checks pass.
+# changes. Then it opens a PR raising the app's version to the release, with the release's notes at
+# the top of the app's changelog, which merges itself once main's checks pass.
 #
 # FamilyFi's Promote workflow sends `familyfi-release` with the tag and digest each time it moves
 # :latest. Run it by hand to rebuild one.
@@ -113,6 +113,13 @@ jobs:
             exit 0
           fi
           sed -i "s/^version: \".*\"$/version: \"$version\"/" familyfi/config.yaml
+          # Home Assistant shows the app's changelog with the update, so the release's notes go there.
+          # FamilyFi's releases are public: read them without a token.
+          notes="$RUNNER_TEMP/release-notes.md"
+          curl -fsS -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/nickberardi/familyfi/releases/tags/$TAG" | jq -r '.body // ""' > "$notes"
+          .github/app-changelog.sh "$version" "$notes"
+          git add familyfi/CHANGELOG.md
           # Home Assistant lists the app only from the first release whose image exists.
           if [ ! -f repository.yaml ]; then
             printf '%s\n' \
@@ -137,7 +144,7 @@ jobs:
           git switch -c "$branch"
           git commit -am "Offer FamilyFi $version in Home Assistant"
           git push --force origin "$branch"
-          body="Raises FamilyFi for Home Assistant to $version, now on FamilyFi's :latest. Its image is built and pushed. Once this merges, Home Assistant offers the update."
+          body="Raises FamilyFi for Home Assistant to $version, now on FamilyFi's :latest, and adds its release notes to the app's changelog. Its image is built and pushed. Once this merges, Home Assistant offers the update with those notes."
           node_id="$(jq -n --arg head "$branch" --arg title "Offer FamilyFi $version in Home Assistant" --arg body "$body" \
             '{base: "main", head: $head, title: $title, body: $body}' | api -X POST --data @- "$pulls" | jq -r .node_id)"
           # It merges itself once main's required checks pass, as Dependabot's PRs do.
