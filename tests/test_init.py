@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 import re
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
@@ -21,8 +23,6 @@ Z_TIME = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
 
 async def refresh(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
     freezer.tick(SCAN_INTERVAL)
-    from pytest_homeassistant_custom_component.common import async_fire_time_changed
-
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
 
@@ -263,6 +263,79 @@ async def test_a_finished_install_stops_showing_as_installing(hass: HomeAssistan
     assert state.attributes["in_progress"] is True
     # FamilyFi restarts on the new release: nothing is offered any more, and the install is over.
     household.update = {"available": False, "currentVersion": "2.2.0", "latestVersion": None}
+    await refresh(hass, freezer)
+    assert hass.states.get(state.entity_id).attributes["in_progress"] is False
+
+
+async def test_pressing_install_shows_the_install_running(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    household.update = {"available": True, "currentVersion": "2.1.0", "latestVersion": "2.2.0", "releaseNotes": "Notes"}
+    await setup(hass, entry)
+    state = next(s for s in hass.states.async_all("update"))
+    assert state.attributes["in_progress"] is False
+    # FamilyFi records the install as soon as it is asked for.
+    household.installer = {"updater": {"configured": True}, "lastRun": {"status": "requested"}}
+    await hass.services.async_call("update", "install", {"entity_id": state.entity_id}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(state.entity_id).attributes["in_progress"] is True
+
+
+async def test_an_install_already_running_shows_its_progress(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    household.update = {"available": True, "currentVersion": "2.1.0", "latestVersion": "2.2.0", "releaseNotes": "Notes"}
+    await setup(hass, entry)
+    state = next(s for s in hass.states.async_all("update"))
+    # Started from FamilyFi's web app or its schedule, after Home Assistant last asked the installer.
+    household.installer = {"updater": {"configured": True}, "lastRun": {"status": "requested"}}
+    familyfi.answers[("POST", "/api/v1/settings/update/install")] = (
+        409,
+        {"error": {"code": "update_in_progress", "message": "FamilyFi is already installing v2.2.0."}},
+    )
+    await hass.services.async_call("update", "install", {"entity_id": state.entity_id}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(state.entity_id).attributes["in_progress"] is True
+
+
+async def test_a_poll_during_the_install_request_still_shows_it_running(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    household.update = {"available": True, "currentVersion": "2.1.0", "latestVersion": "2.2.0", "releaseNotes": "Notes"}
+    await setup(hass, entry)
+    state = next(s for s in hass.states.async_all("update"))
+    coordinator = entry.runtime_data
+    request = coordinator.client.request
+
+    async def slow_install(method, path, body=None):
+        if path == "/api/v1/settings/update/install":
+            # The 30-second poll lands before FamilyFi has recorded the install.
+            await coordinator._async_refresh()
+            household.installer = {"updater": {"configured": True}, "lastRun": {"status": "requested"}}
+        return await request(method, path, body)
+
+    coordinator.client.request = slow_install
+    await hass.services.async_call("update", "install", {"entity_id": state.entity_id}, blocking=True)
+    freezer.tick(timedelta(seconds=11))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get(state.entity_id).attributes["in_progress"] is True
+
+
+async def test_other_install_refusals_still_raise(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
+    household.update = {"available": True, "currentVersion": "2.1.0", "latestVersion": "2.2.0", "releaseNotes": "Notes"}
+    await setup(hass, entry)
+    state = next(s for s in hass.states.async_all("update"))
+    familyfi.answers[("POST", "/api/v1/settings/update/install")] = (
+        409,
+        {"error": {"code": "updater_not_configured", "message": "No updater."}},
+    )
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call("update", "install", {"entity_id": state.entity_id}, blocking=True)
+
+
+async def test_a_failed_install_stops_showing_as_installing(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    household.update = {"available": True, "currentVersion": "2.1.0", "latestVersion": "2.2.0", "releaseNotes": "Notes"}
+    household.installer = {"updater": {"configured": True}, "lastRun": {"status": "requested"}}
+    await setup(hass, entry)
+    state = next(s for s in hass.states.async_all("update"))
+    assert state.attributes["in_progress"] is True
+    # The release is still offered, so only a fresh read of the installer shows the install is over.
+    household.installer = {"updater": {"configured": True}, "lastRun": {"status": "failed"}}
     await refresh(hass, freezer)
     assert hass.states.get(state.entity_id).attributes["in_progress"] is False
 

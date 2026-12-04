@@ -10,10 +10,11 @@ from typing import Any
 
 from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .actions import write
-from .const import CONF_FROM_APP
+from .const import CONF_FROM_APP, DOMAIN
 from .coordinator import FamilyFiConfigEntry, FamilyFiCoordinator
 from .entity import FamilyFiEntity
 
@@ -69,6 +70,16 @@ class FamilyFiUpdate(FamilyFiEntity, UpdateEntity):
         return self._update.get("releaseNotes")
 
     async def async_install(self, version: str | None, backup: bool, **kwargs: Any) -> None:
-        # FamilyFi's installer backs up the database before every install.
-        await write(self.coordinator, "POST", "/api/v1/settings/update/install", None)
+        # The reads after the install ask FamilyFi's installer afresh, so the install shows as running.
         self.coordinator.refresh_installer_soon()
+        try:
+            # FamilyFi's installer backs up the database before every install.
+            await write(self.coordinator, "POST", "/api/v1/settings/update/install", None)
+        except HomeAssistantError as err:
+            # Already installing (started here, on FamilyFi's web app or by its schedule) is what was asked:
+            # show that install's progress instead of an error.
+            if err.translation_domain != DOMAIN or err.translation_key != "update_in_progress":
+                raise
+        # A poll that ran while FamilyFi was still starting the install read it before it was recorded.
+        self.coordinator.refresh_installer_soon()
+        await self.coordinator.async_request_refresh()
