@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 
-from custom_components.familyfi.const import DOMAIN, SCAN_INTERVAL
+from custom_components.familyfi.const import DOMAIN, INTEGRATION_VERSION, SCAN_INTERVAL
 
 from conftest import DEVICE, INSTANCE, Household, card, group, setup
 
@@ -390,6 +390,8 @@ async def test_renews_a_lapsed_bearer_and_keeps_the_new_pair_first(hass: HomeAss
     await setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
     assert hass_storage[f"familyfi.{INSTANCE}"]["data"]["refresh_token"] == "refresh-2"
+    # It tells FamilyFi its own version at every renewal.
+    assert familyfi.answered[0] == ("POST", "/api/v1/auth/refresh", {"refreshToken": "refresh-1", "appVersion": INTEGRATION_VERSION})
 
 
 async def test_a_group_deleted_in_familyfi_takes_its_device(hass: HomeAssistant, entry, familyfi: Household, freezer) -> None:

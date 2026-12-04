@@ -21,6 +21,8 @@ import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
+from .const import INTEGRATION_VERSION
+
 _LOGGER = logging.getLogger(__name__)
 
 STORAGE_VERSION = 1
@@ -113,7 +115,7 @@ async def claim(session: aiohttp.ClientSession, url: str, code: PairingCode, dev
         session,
         "POST",
         f"{url}/api/v1/paired/invites/{code.invite_id}/claim",
-        body={"token": code.token, "deviceName": device_name},
+        body={"token": code.token, "deviceName": device_name, "appVersion": INTEGRATION_VERSION},
     )
 
 
@@ -169,7 +171,7 @@ class FamilyFiClient:
                 self._session,
                 "POST",
                 f"{self.url}/api/v1/auth/refresh",
-                body={"refreshToken": tokens["refresh_token"]},
+                body={"refreshToken": tokens["refresh_token"], "appVersion": INTEGRATION_VERSION},
             )
             # Saved before the new bearer is used: the refresh token just spent stays good only
             # until then, so a restart in between still renews.
