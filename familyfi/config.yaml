@@ -5,7 +5,7 @@
 # FamilyFi 2.2.0 is the first release with the app's server side: the app workflow adds
 # repository.yaml, which lists the app in Home Assistant, only once it has built that image.
 name: FamilyFi
-version: "2.2.5"
+version: "2.2.6"
 slug: familyfi
 description: Manage your family's internet on your UniFi gateway.
 url: https://getfamilyfi.com
