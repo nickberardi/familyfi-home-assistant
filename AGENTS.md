@@ -24,7 +24,8 @@ app (pairing Home Assistant automatically, turning FamilyFi's own updater off) l
   and every 30 seconds only while an install runs (then FamilyFi skips GitHub, and settles the run
   within 30 minutes).
 - **The app runs a promoted FamilyFi release, by digest.** Its `version` equals that release, set
-  only by the `App` workflow's PR; never raise it by hand past FamilyFi's `latest`. FamilyFi 2.2.0 is
+  only by the `App` workflow's PR; never raise it by hand past FamilyFi's `latest`. Only even minors are full releases (2.2, 2.4); odd
+  minors (2.3.x) are pre-releases on `:next` and never reach the app, which `app.yml` refuses. FamilyFi 2.2.0 is
   the first release it runs, and `repository.yaml`, which lists the app in Home Assistant, is added by
   that workflow with the first image it builds: never add it by hand.
 - **The integration has its own version** in `custom_components/familyfi/manifest.json`; raising it
