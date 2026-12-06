@@ -1,33 +1,5 @@
 # Changelog
 
-## 2.3.1
-
-### 2.3.1
-
-- **Checkup says when port 7003 isn't open.** Installing an update from FamilyFi keeps the Docker setup you started with, so a household that installed FamilyFi before 2.2 never published the home port, 7003. Without it, FamilyFi Me can't reach FamilyFi while your child is blocked or paused, so they can't ask you for more time, and phones and TVs can't pair at home. Checkup now tries the home port each time it runs and, when nothing answers, links to the steps for opening it: [Port 7003 isn't open](https://github.com/nickberardi/familyfi/wiki/Checkup#port-7003-isnt-open). Home Assistant installs skip this check.
-- **Saving the In-home access address works every time.** About one time in 512, FamilyFi made a home certificate Node refused, and saving the address failed with an error.
-- **AI assistants say why they can't connect.** FamilyFi's MCP server names the reason a connection failed, points a Mac at Local Network permission when a home address can't be reached, and says whether a pairing code was used. It also says when a copy on a computer is older than FamilyFi.
-- **Settings waits to load before Save and test**, so it no longer asks for the console's address it already has.
-
-This release changes only the FamilyFi server. The apps need no update for it, and nothing about how FamilyFi writes policies to the gateway has changed.
-
-### Updating from 2.2
-
-- **Docker: open port 7003.** If Checkup shows **Devices can't reach FamilyFi through In-home access**, follow its link: add `- "7003:7003"` under the app's `ports:` in `docker-compose.yml`, then run `docker compose up -d`.
-- **A TV needs In-home access.** Save an In-home access address in Settings > Household, and publish port 7003, before you pair a TV.
-
-### What's new in 2.3
-
-- **FamilyFi Me on a TV.** FamilyFi Me now runs on Apple TV, and a TV can ask you to unblock it. Pair it under Pair FamilyFi Me > Pair a TV, on the web or in the FamilyFi app: the TV shows a short code, you scan or type it, and choose the Things group it belongs to. When the TV is blocked, it picks how long and asks. You answer from your phone like any other ask, and the TV shows the answer. A TV reaches FamilyFi only on your home Wi-Fi, through In-home access.
-- **Older apps.** What 2.0 kept for the FamilyFi app 1.4 is gone, so the app needs 2.0 or later. The FamilyFi app from 2.0 and FamilyFi Me from 1.0 keep working.
-- Searching the gateway's apps and categories from a rule works again (also in 2.2.6).
-
----
-
-For everything in 2.2, see the v2.2.6 release: https://github.com/nickberardi/familyfi/releases/tag/v2.2.6
-
-[FamilyFi 2.3.1 on GitHub](https://github.com/nickberardi/familyfi/releases/tag/v2.3.1)
-
 ## 2.2.6
 
 ### 2.2.6
