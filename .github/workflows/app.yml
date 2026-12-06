@@ -51,6 +51,10 @@ jobs:
           # FamilyFi 2.2.0 is the first release that runs as the app (its server side, and the API the
           # integration reads); an older one would build an app that never pairs.
           [ "$(printf '%s\n' 2.2.0 "${TAG#v}" | sort -V | head -1)" = 2.2.0 ] || { echo "::error::$TAG is older than FamilyFi 2.2.0, the first release the app runs"; exit 1; }
+          # Odd minors (2.3, 2.5) are FamilyFi's pre-releases, on :next only; the app runs full
+          # releases, which are even minors (2.2, 2.4).
+          minor="$(cut -d. -f2 <<< "${TAG#v}")"
+          [ $((minor % 2)) -eq 0 ] || { echo "::error::$TAG is a pre-release line (odd minor), which the app never runs"; exit 1; }
           echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
           echo "APP_IMAGE=$(echo "$APP_IMAGE" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
       - uses: docker/setup-qemu-action@v4
