@@ -46,6 +46,9 @@ def run_guard(tool: str, command: str) -> int:
         "git push --force origin claude/x",
         "gh pr merge 3 --rebase",
         "gh api -X PUT repos/nickberardi/familyfi-home-assistant/pulls/3/merge",
+        "git status\ngit push origin main",
+        "git status\ngh pr merge 3 --rebase",
+        "git push \\\n  origin main",
     ],
 )
 def test_guard_blocks(command: str) -> None:
@@ -60,6 +63,7 @@ def test_guard_blocks(command: str) -> None:
         "gh pr merge 3 --auto --rebase",
         "gh api -X PUT repos/nickberardi/familyfi-home-assistant/pulls/3/ccr/auto_merge -f merge_method=rebase",
         "ruff check",
+        "git status\ngit push -u origin claude/x",
     ],
 )
 def test_guard_allows(command: str) -> None:
