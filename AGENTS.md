@@ -11,6 +11,11 @@ app (pairing Home Assistant automatically, turning FamilyFi's own updater off) l
 
 ## Rules
 
+- **The agent rules hold here too.** familyfi's [agent rules](https://github.com/nickberardi/familyfi/blob/main/docs/agent-rules.md) say how the operator wants
+  work done in every FamilyFi repository: merging, releases, breaking changes, mocks. The ones that
+  bite here: the app follows only production (even-minor) releases the operator promoted; changes
+  to `app.yml` or `release.yml`, bug hunt fixes and changes to these notes wait for the operator to
+  merge; everything else auto-merges (rebase) once its reviewer passes.
 - **Only FamilyFi's public API**, as a `home-assistant` paired device (`home-assistant:full`). Never add a FamilyFi route for
   Home Assistant here; a route or field it needs is a familyfi change first, built on the routes
   that already act on that resource.
@@ -28,6 +33,10 @@ app (pairing Home Assistant automatically, turning FamilyFi's own updater off) l
   minors (2.3.x) are pre-releases on `:next` and never reach the app, which `app.yml` refuses. FamilyFi 2.2.0 is
   the first release it runs, and `repository.yaml`, which lists the app in Home Assistant, is added by
   that workflow with the first image it builds: never add it by hand.
+  While the workflow can't open its PR (`RELEASE_PR_TOKEN` missing, a step only the operator can
+  fix), the session carrying out the FamilyFi promotion opens the same change by hand (`config.yaml`
+  version and the changelog, as the workflow writes them) for that promoted release only, after
+  the workflow has built its image.
 - **The integration has its own version** in `custom_components/familyfi/manifest.json`; raising it
   on `main` publishes a release. `const.py`'s `MIN_API_VERSION` names the oldest FamilyFi API it
   reads.
