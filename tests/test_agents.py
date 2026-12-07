@@ -50,6 +50,12 @@ def run_guard(tool: str, command: str) -> int:
         "git status\ngh pr merge 3 --rebase",
         "git push \\\n  origin main",
         "git push --repo=origin HEAD:main",
+        "gh -R nickberardi/familyfi-home-assistant pr merge 3 --rebase",
+        "git push origin --branches",
+        "git commit -F - <<'EOF' && git push origin main\nA commit message\nEOF",
+        'bash -c "git push origin main"',
+        "timeout 60 git push origin main",
+        "gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'",
     ],
 )
 def test_guard_blocks(command: str) -> None:
@@ -66,6 +72,8 @@ def test_guard_blocks(command: str) -> None:
         "ruff check",
         "git status\ngit push -u origin claude/x",
         "git push origin --tags",
+        "gh -R nickberardi/familyfi-home-assistant pr merge 3 --auto --rebase",
+        "git commit -F - <<'EOF'\nguard: git push origin main\nEOF",
     ],
 )
 def test_guard_allows(command: str) -> None:
