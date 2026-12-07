@@ -1,0 +1,74 @@
+"""The agent setup AGENTS.md describes: one reviewer for Claude and Codex, and the agent guard hook.
+
+Claude reads the reviewer from `.claude/agents/reviewer.md` and Codex from
+`.codex/agents/reviewer.toml`; the two must give the same instructions, or one tool's review quietly
+checks less. `scripts/agent-guard.py` (a copy of familyfi's) blocks direct merges, pushes to `main`
+and plain force-pushes, and lets an agent's own branch, tags and auto-merge through.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+GUARD = ROOT / "scripts" / "agent-guard.py"
+
+
+def test_claude_and_codex_get_the_same_reviewer() -> None:
+    claude = (ROOT / ".claude/agents/reviewer.md").read_text()
+    frontmatter, body = re.match(r"^---\n(.*?)\n---\n(.*)$", claude, re.S).groups()
+    codex = (ROOT / ".codex/agents/reviewer.toml").read_text()
+    instructions = re.search(r'^developer_instructions = """\n(.*?)"""$', codex, re.S | re.M).group(1)
+    for key in ("name", "description"):
+        claude_value = re.search(rf"^{key}: (.*)$", frontmatter, re.M).group(1)
+        assert re.search(rf'^{key} = "(.*)"$', codex, re.M).group(1) == claude_value
+    assert instructions.strip() == body.strip()
+    assert "Never edit" in body
+    assert re.search(r"^tools: Read, Grep, Glob, Bash$", frontmatter, re.M)
+
+
+def run_guard(tool: str, command: str) -> int:
+    event = json.dumps({"tool_name": tool, "tool_input": {"command": command}, "cwd": str(ROOT)})
+    return subprocess.run([sys.executable, "-I", str(GUARD)], input=event, text=True, capture_output=True).returncode
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git push origin main",
+        "git push origin HEAD:main",
+        "git push --force origin claude/x",
+        "gh pr merge 3 --rebase",
+        "gh api -X PUT repos/nickberardi/familyfi-home-assistant/pulls/3/merge",
+    ],
+)
+def test_guard_blocks(command: str) -> None:
+    assert run_guard("Bash", command) == 2
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git push -u origin claude/x",
+        "git push --force-with-lease origin claude/x",
+        "gh pr merge 3 --auto --rebase",
+        "gh api -X PUT repos/nickberardi/familyfi-home-assistant/pulls/3/ccr/auto_merge -f merge_method=rebase",
+        "ruff check",
+    ],
+)
+def test_guard_allows(command: str) -> None:
+    assert run_guard("Bash", command) == 0
+
+
+def test_guard_blocks_a_github_merge_tool_and_runs_from_both_tools() -> None:
+    assert run_guard("mcp__github__merge_pull_request", "") == 2
+    claude = json.loads((ROOT / ".claude/settings.json").read_text())
+    assert claude["hooks"]["PreToolUse"][0]["hooks"][0]["onFailure"] == "block"
+    for settings in (ROOT / ".claude/settings.json", ROOT / ".codex/hooks.json"):
+        assert "scripts/agent-guard.py" in settings.read_text()

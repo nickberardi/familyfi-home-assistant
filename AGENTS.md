@@ -9,13 +9,23 @@ app (pairing Home Assistant automatically, turning FamilyFi's own updater off) l
 [familyfi](https://github.com/nickberardi/familyfi). Read its `AGENTS.md`, `docs/api.md` and
 `openapi/familyfi.v1.yaml` before changing what the integration calls.
 
+## Operator rules
+
+The operator owns FamilyFi. familyfi's
+[agent rules](https://github.com/nickberardi/familyfi/blob/main/docs/agent-rules.md) hold how the
+operator wants work done in every FamilyFi repository, with the reasons. The one that can do the most
+damage here comes first; the Rules below hold the rest, including which releases the app runs.
+
+- **You never merge.** Open a pull request and, once the reviewer reports nothing blocking, turn on
+  auto-merge with the rebase method (squash only when a rebase can't be done). Leave auto-merge off,
+  and tell the operator the PR is ready, for changes to `app.yml` or `release.yml`, bug hunt fixes,
+  changes to these notes or the agent guard, and anything the operator asked to review first. Never
+  push to `main`; `scripts/agent-guard.py` blocks direct merges and those pushes for Claude and Codex.
+- **Mocks before building anything a family sees** (entity names, translations, blueprints, the
+  app's text). Build after the operator says yes.
+
 ## Rules
 
-- **The agent rules hold here too.** familyfi's [agent rules](https://github.com/nickberardi/familyfi/blob/main/docs/agent-rules.md) say how the operator wants
-  work done in every FamilyFi repository: merging, releases, breaking changes, mocks. The ones that
-  bite here: the app follows only production (even-minor) releases the operator promoted; changes
-  to `app.yml` or `release.yml`, bug hunt fixes and changes to these notes wait for the operator to
-  merge; everything else auto-merges (rebase) once its reviewer passes.
 - **Only FamilyFi's public API**, as a `home-assistant` paired device (`home-assistant:full`). Never add a FamilyFi route for
   Home Assistant here; a route or field it needs is a familyfi change first, built on the routes
   that already act on that resource.
@@ -29,10 +39,10 @@ app (pairing Home Assistant automatically, turning FamilyFi's own updater off) l
   and every 30 seconds only while an install runs (then FamilyFi skips GitHub, and settles the run
   within 30 minutes).
 - **The app runs a promoted FamilyFi release, by digest.** Its `version` equals that release, set
-  only by the `App` workflow's PR; never raise it by hand past FamilyFi's `latest`. Only even minors are full releases (2.2, 2.4); odd
+  by the `App` workflow's PR (or by hand as below while it can't open one); never raise it past FamilyFi's `latest`. Only even minors are full releases (2.2, 2.4); odd
   minors (2.3.x) are pre-releases on `:next` and never reach the app, which `app.yml` refuses. FamilyFi 2.2.0 is
-  the first release it runs, and `repository.yaml`, which lists the app in Home Assistant, is added by
-  that workflow with the first image it builds: never add it by hand.
+  the first release it runs. `repository.yaml`, which lists the app in Home Assistant, is written by
+  that workflow: never add or edit it by hand.
   While the workflow can't open its PR (`RELEASE_PR_TOKEN` missing, a step only the operator can
   fix), the session carrying out the FamilyFi promotion opens the same change by hand (`config.yaml`
   version and the changelog, as the workflow writes them) for that promoted release only, after
@@ -59,12 +69,26 @@ tests.
 
 ## Before a pull request
 
-Have a reviewer in a fresh context review the finished change against the plan or issue it was built
-from, fix every blocking finding, and repeat until none are left. The agent that wrote a change never
-reviews it.
+Run the checks the [validate-change skill](.agents/skills/validate-change/SKILL.md) selects. Then
+spawn the `reviewer` subagent (`.claude/agents/reviewer.md` for Claude, `.codex/agents/reviewer.toml`
+for Codex; `tests/test_agents.py` keeps the two identical) with the plan or issue the change was
+built from, fix every blocking finding, and repeat with a fresh reviewer until it reports none. The
+agent that wrote a change never reviews it.
+
+## Code Review Rules
+
+Codex's GitHub review reads these; the `reviewer` subagent checks the same. Ruff and hassfest are
+CI's job.
+
+- A FamilyFi route or field added for Home Assistant here, or a read of anything but FamilyFi's
+  public API.
+- A badge, status line or Blocked rule computed here instead of read from the group card status.
+- Polling faster than every 30 seconds, or the installer read outside the times the Rules allow.
+- `config.yaml`'s version raised by hand outside the hand-opened version PR the Rules allow while
+  `RELEASE_PR_TOKEN` is missing, or `repository.yaml` added by hand.
+- A behaviour change with no test, or a test skipped or weakened to pass.
 
 ## Boundaries
 
-- Publishing a release, pushing to `main` and live Home Assistant or gateway changes need the
-  operator's request.
+- Publishing a release and live Home Assistant or gateway changes need the operator's request.
 - Never commit secrets, pairing codes, refresh tokens or unsanitized household data.
