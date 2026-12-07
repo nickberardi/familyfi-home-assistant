@@ -85,7 +85,7 @@ CI's job.
 - A badge, status line or Blocked rule computed here instead of read from the group card status.
 - Polling faster than every 30 seconds, or the installer read outside the times the Rules allow.
 - `config.yaml`'s version raised by hand outside the hand-opened version PR the Rules allow while
-  `RELEASE_PR_TOKEN` is missing, or `repository.yaml` added by hand.
+  `RELEASE_PR_TOKEN` is missing, or `repository.yaml` added or edited by hand.
 - A behaviour change with no test, or a test skipped or weakened to pass.
 
 ## Boundaries
