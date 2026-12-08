@@ -25,11 +25,15 @@ def block_switch_on(group: dict[str, Any]) -> bool:
     return group.get("access") in ("paused", "blocked")
 
 
-BADGES = ["blocked", "unblocked", "online"]
+BADGES = ["blocked", "unblocked", "limited", "online"]
 
 
 def badge(group: dict[str, Any]) -> str | None:
-    """The card's badge: blocked, unblocked or online; None for one a newer FamilyFi adds."""
+    """The card's badge: blocked, unblocked, limited or online; None for one a newer FamilyFi adds.
+
+    Limited: a rule other than the Block button default blocks part of the group now. The Blocked
+    switch stays off then, as it follows Blocked alone.
+    """
     status = card(group)
     if status is not None:
         value = status.get("badge", "online")

@@ -7,7 +7,7 @@
       "rule_countries": { "default": "mdi:earth", "state": { "on": "mdi:earth-off" } }
     },
     "sensor": {
-      "status": { "default": "mdi:web", "state": { "blocked": "mdi:web-off", "unblocked": "mdi:web-plus" } },
+      "status": { "default": "mdi:web", "state": { "blocked": "mdi:web-off", "unblocked": "mdi:web-plus", "limited": "mdi:web-minus" } },
       "checkup_notes": { "default": "mdi:clipboard-text-outline" }
     },
     "binary_sensor": {
