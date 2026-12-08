@@ -72,6 +72,14 @@ async def test_switch_follows_the_block_button_default(hass: HomeAssistant, entr
     assert household.writes[-1][1] == "/api/v1/groups/g-tv/unblock/end"
 
 
+async def test_status_reads_limited_while_another_rule_blocks(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
+    # Homework, not TV's Block button default, blocks part of it: Limited, with the Blocked switch off.
+    household.groups[1] = group("g-tv", "TV", kind="things", status=card(badge="limited", line="Homework blocked until 6:00 PM"))
+    await setup(hass, entry)
+    assert hass.states.get("sensor.tv_status").state == "limited"
+    assert hass.states.get("switch.tv_blocked").state == "off"
+
+
 async def test_actions_send_familyfi_times(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
     await setup(hass, entry)
     await hass.services.async_call(DOMAIN, "pause", {"entity_id": "switch.abby_blocked", "duration": {"minutes": 30}}, blocking=True)

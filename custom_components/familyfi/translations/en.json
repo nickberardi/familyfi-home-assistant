@@ -82,6 +82,7 @@
         "state": {
           "blocked": "Blocked",
           "unblocked": "Unblocked",
+          "limited": "Limited",
           "online": "Online"
         }
       },
