@@ -151,7 +151,8 @@ class FamilyFiClient:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"familyfi.{instance_id}", private=True, atomic_writes=True)
         self._tokens: dict[str, Any] | None = None
         self._lock = asyncio.Lock()
-        # Each read's last tagged answer, by path: sent back as If-None-Match, and used again on a 304.
+        # Each read's last tagged answer, by path: sent back as If-None-Match, and returned again on a 304,
+        # the same object. Never change an answer in place: a later 304 would hand back the change.
         self._kept: dict[str, tuple[str, Any]] = {}
 
     async def async_save_claim(self, answer: dict[str, Any]) -> None:

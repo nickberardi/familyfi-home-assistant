@@ -508,3 +508,37 @@ async def test_health_is_read_again_once_familyfi_answers_after_a_failure(hass: 
     await refresh(hass, freezer)
     assert [path for path, _ in household.reads if path == "/api/v1/health"] == ["/api/v1/health"]
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"update_familyfi_{entry.entry_id}") is not None
+
+
+async def test_a_failure_brings_health_forward_but_never_the_installer(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    household.update = {"available": True, "currentVersion": "2.1.0", "latestVersion": "2.2.0", "releaseNotes": "Notes"}
+    await setup(hass, entry)
+    household.reads.clear()
+    for _ in range(3):
+        familyfi.answers[("GET", "/api/v1/rules")] = (503, {"error": {"code": "unavailable", "message": "Busy."}})
+        await refresh(hass, freezer)
+        del familyfi.answers[("GET", "/api/v1/rules")]
+        await refresh(hass, freezer)
+    paths = [path for path, _ in household.reads]
+    assert paths.count("/api/v1/health") == 3
+    assert "/api/v1/settings/update" not in paths
+
+
+async def test_health_and_the_installer_are_read_every_refresh_while_an_install_runs(
+    hass: HomeAssistant, entry, familyfi, household: Household, freezer
+) -> None:
+    household.update = {"available": True, "currentVersion": "2.1.0", "latestVersion": "2.2.0", "releaseNotes": "Notes"}
+    household.installer = {"updater": {"configured": True}, "lastRun": {"status": "requested"}}
+    await setup(hass, entry)
+    household.reads.clear()
+    await refresh(hass, freezer)
+    await refresh(hass, freezer)
+    paths = [path for path, _ in household.reads]
+    assert paths.count("/api/v1/health") == 2
+    assert paths.count("/api/v1/settings/update") == 2
+    # FamilyFi restarts on the new release: nothing is offered, and the reads stop.
+    household.update = {"available": False, "currentVersion": "2.2.0", "latestVersion": None}
+    await refresh(hass, freezer)
+    household.reads.clear()
+    await refresh(hass, freezer)
+    assert [path for path, _ in household.reads if path in {"/api/v1/health", "/api/v1/settings/update"}] == []
