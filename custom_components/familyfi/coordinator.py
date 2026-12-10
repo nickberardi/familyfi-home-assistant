@@ -43,7 +43,8 @@ class FamilyFiData:
     checkup: dict[str, Any]
     health: dict[str, Any]
     installer: dict[str, Any] | None = None
-    read_at: datetime = field(default_factory=dt_util.utcnow)
+    # Not compared: a refresh that read nothing new leaves the entities alone (always_update=False).
+    read_at: datetime = field(default_factory=dt_util.utcnow, compare=False)
 
     @property
     def timezone(self) -> str:
@@ -68,11 +69,14 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
     config_entry: FamilyFiConfigEntry
 
     def __init__(self, hass: HomeAssistant, entry: FamilyFiConfigEntry, client: FamilyFiClient) -> None:
-        super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=SCAN_INTERVAL)
+        super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=SCAN_INTERVAL, always_update=False)
         self.client = client
         self.server_device_id: str | None = None
+        # FamilyFi's health and installer, read together and kept between refreshes (_health_due).
+        self._health: dict[str, Any] | None = None
         self._installer: dict[str, Any] | None = None
-        self._installer_read: datetime | None = None
+        self._health_read: datetime | None = None
+        self._failed = False
 
     async def _async_update_data(self) -> FamilyFiData:
         try:
@@ -81,12 +85,18 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
             rules = (await self.client.request("GET", "/api/v1/rules"))["rules"]
             household = (await self.client.request("GET", "/api/v1/settings/household"))["household"]
             checkup = (await self.client.request("GET", "/api/v1/checkup"))["checkup"]
-            health = await self.client.health()
-            installer = await self._read_installer(health)
+            if self._health_due():
+                self._health = await self.client.health()
+                self._health_read = dt_util.utcnow()
+                self._installer = await self._read_installer(self._health)
+            health, installer = self._health or {}, self._installer
         except FamilyFiAuthError as err:
+            self._failed = True
             raise ConfigEntryAuthFailed(str(err)) from err
         except FamilyFiError as err:
+            self._failed = True
             raise UpdateFailed(str(err)) from err
+        self._failed = False
         data = FamilyFiData(
             groups={group["id"]: group for group in groups},
             rules={rule["id"]: rule for rule in rules},
@@ -99,32 +109,34 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
         self._sync_api_version(data)
         return data
 
+    def _health_due(self) -> bool:
+        """Whether this refresh reads FamilyFi's health (and its installer): at the first refresh, every
+        half hour, on the first refresh that answers after one that failed, and at every refresh while
+        an install runs, until FamilyFi answers on the new release."""
+        if self._health is None or self._health_read is None or self._failed:
+            return True
+        if ((self._installer or {}).get("lastRun") or {}).get("status") == "requested":
+            return True
+        return dt_util.utcnow() - self._health_read >= INSTALLER_INTERVAL
+
     async def _read_installer(self, health: dict[str, Any]) -> dict[str, Any] | None:
-        """Whether FamilyFi can install an update, read only while one is offered, and at most every half
-        hour, except while an install is running: then at every refresh, so its end shows."""
+        """Whether FamilyFi can install an update, read with its health and only while one is offered."""
         if not (health.get("update") or {}).get("available"):
-            # Nothing to install: forget the last read, so a finished install stops showing as running,
-            # and read afresh when the next release is offered.
-            self._installer = None
-            self._installer_read = None
+            # Nothing to install: a finished install stops showing as running.
             return None
-        now = dt_util.utcnow()
-        installing = ((self._installer or {}).get("lastRun") or {}).get("status") == "requested"
-        if installing or self._installer_read is None or now - self._installer_read >= INSTALLER_INTERVAL:
-            self._installer_read = now
-            try:
-                self._installer = await self.client.request("GET", "/api/v1/settings/update")
-            except FamilyFiAuthError:
-                raise
-            except FamilyFiError as err:
-                # Only the update entity's Install needs it, so if FamilyFi doesn't answer, the household's
-                # entities stay up and Install stays hidden.
-                _LOGGER.debug("FamilyFi did not say whether it can install updates: %s", err)
-        return self._installer
+        try:
+            return await self.client.request("GET", "/api/v1/settings/update")
+        except FamilyFiAuthError:
+            raise
+        except FamilyFiError as err:
+            # Only the update entity's Install needs it, so if FamilyFi doesn't answer, the household's
+            # entities stay up and Install stays hidden.
+            _LOGGER.debug("FamilyFi did not say whether it can install updates: %s", err)
+            return self._installer
 
     def refresh_installer_soon(self) -> None:
-        """Read the installer again on the next refresh, around an install."""
-        self._installer_read = None
+        """Read the health and installer again on the next refresh, around an install."""
+        self._health_read = None
 
     def _sync_api_version(self, data: FamilyFiData) -> None:
         """A repair asking for an update while FamilyFi is older than this integration needs."""

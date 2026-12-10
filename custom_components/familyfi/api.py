@@ -91,15 +91,27 @@ def _error(status: int, body: Any) -> FamilyFiError:
 
 
 async def _request(session: aiohttp.ClientSession, method: str, url: str, *, token: str | None = None, body: Any = None) -> Any:
+    _status, data, _etag = await _exchange(session, method, url, token=token, body=body)
+    return data
+
+
+async def _exchange(
+    session: aiohttp.ClientSession, method: str, url: str, *, token: str | None = None, body: Any = None, if_none_match: str | None = None
+) -> tuple[int, Any, str | None]:
+    """One call: its status, its body and its `ETag`. A 304 to `if_none_match` has no body."""
     headers = {"accept": "application/json"}
     if token:
         headers["authorization"] = f"Bearer {token}"
+    if if_none_match:
+        headers["if-none-match"] = if_none_match
     try:
         async with session.request(method, url, json=body, headers=headers, timeout=TIMEOUT) as response:
+            if response.status == 304 and if_none_match:
+                return 304, None, if_none_match
             data = await _json(response)
             if response.status >= 400:
                 raise _error(response.status, data)
-            return data
+            return response.status, data, response.headers.get("etag")
     except (aiohttp.ClientError, TimeoutError) as err:
         raise FamilyFiConnectionError(f"FamilyFi could not be reached: {err}") from err
 
@@ -139,6 +151,8 @@ class FamilyFiClient:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"familyfi.{instance_id}", private=True, atomic_writes=True)
         self._tokens: dict[str, Any] | None = None
         self._lock = asyncio.Lock()
+        # Each read's last tagged answer, by path: sent back as If-None-Match, and used again on a 304.
+        self._kept: dict[str, tuple[str, Any]] = {}
 
     async def async_save_claim(self, answer: dict[str, Any]) -> None:
         """Keep a claim's or a renewal's token pair."""
@@ -179,14 +193,27 @@ class FamilyFiClient:
             return answer["token"]
 
     async def request(self, method: str, path: str, body: Any = None) -> Any:
-        """A signed-in call, renewing once if FamilyFi says the bearer has lapsed."""
+        """A signed-in call, renewing once if FamilyFi says the bearer has lapsed. A read FamilyFi
+        says is unchanged since its last answer (304) returns that answer, the same object."""
+        kept = self._kept.get(path) if method == "GET" else None
         token = await self._bearer()
         try:
-            return await _request(self._session, method, f"{self.url}{path}", token=token, body=body)
+            answer = await _exchange(self._session, method, f"{self.url}{path}", token=token, body=body, if_none_match=kept[0] if kept else None)
         except FamilyFiAuthError as err:
             if err.status != 401:
                 raise
-        return await _request(self._session, method, f"{self.url}{path}", token=await self._bearer(refused=token), body=body)
+            answer = await _exchange(
+                self._session, method, f"{self.url}{path}", token=await self._bearer(refused=token), body=body, if_none_match=kept[0] if kept else None
+            )
+        status, data, etag = answer
+        if status == 304 and kept:
+            return kept[1]
+        if method == "GET":
+            if etag:
+                self._kept[path] = (etag, data)
+            else:
+                self._kept.pop(path, None)
+        return data
 
     async def health(self) -> dict[str, Any]:
         """Health with the update check; needs no session."""
