@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -83,6 +84,8 @@ class Household:
         self.answered: list[tuple[str, str, Any]] = []
         self.scope = "home-assistant:full"
         self.api_version = "2.2.0"
+        # Every read, as (path, status): a 304 when its If-None-Match named the body's tag.
+        self.reads: list[tuple[str, int]] = []
 
 
 @pytest.fixture
@@ -116,7 +119,15 @@ def familyfi(household: Household, aioclient_mock: AiohttpClientMocker) -> House
             "/api/v1/settings/update": lambda: household.installer,
         }
         if method == "GET" and path in reads:
-            return AiohttpClientMockResponse(method, url, json=reads[path]())
+            # Tagged as FamilyFi tags a read: a hash of its body, answered 304 when the request names it.
+            body = reads[path]()
+            etag = f'W/"{hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:32]}"'
+            sent = aioclient_mock.mock_calls[-1][3] or {}
+            if sent.get("if-none-match") == etag:
+                household.reads.append((path, 304))
+                return AiohttpClientMockResponse(method, url, status=304, headers={"etag": etag})
+            household.reads.append((path, 200))
+            return AiohttpClientMockResponse(method, url, json=body, headers={"etag": etag})
         if method == "POST" and path == "/api/v1/paired/invites/invite-1/claim":
             household.claims.append(data)
             return AiohttpClientMockResponse(method, url, json=claim_answer(household.scope))

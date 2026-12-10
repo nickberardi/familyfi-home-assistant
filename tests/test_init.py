@@ -463,3 +463,48 @@ async def test_a_renamed_rule_renames_its_sensor(hass: HomeAssistant, entry, fam
     familyfi.groups[1] = group("g-tv", "TV", kind="things", status=card(internet=False, rules=[{"id": "r-streaming", "name": "Movies", "blocking": True}]))
     await refresh(hass, freezer)
     assert hass.states.get("binary_sensor.tv_streaming_tv_blocked").attributes["friendly_name"] == "TV Movies blocked"
+
+
+async def test_an_unchanged_read_answers_304_and_leaves_the_entities_alone(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    await setup(hass, entry)
+    coordinator = entry.runtime_data
+    first = coordinator.data
+    updates: list[object] = []
+    coordinator.async_add_listener(lambda: updates.append(coordinator.data))
+    household.reads.clear()
+    await refresh(hass, freezer)
+    assert ("/api/v1/rules", 304) in household.reads
+    assert ("/api/v1/groups", 304) in household.reads
+    # The same reading: nothing new for the entities.
+    assert coordinator.data == first
+    assert updates == []
+    household.groups[0] = group("g-abby", "Abby", access="paused")
+    await refresh(hass, freezer)
+    assert ("/api/v1/groups", 200) in household.reads
+    assert len(updates) == 1
+
+
+async def test_the_30_second_refresh_reads_health_only_every_half_hour(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    await setup(hass, entry)
+    health = lambda: [path for path, _ in household.reads if path == "/api/v1/health"]  # noqa: E731
+    household.reads.clear()
+    for _ in range(3):
+        await refresh(hass, freezer)
+    assert health() == []
+    freezer.tick(timedelta(minutes=30))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(health()) == 1
+
+
+async def test_health_is_read_again_once_familyfi_answers_after_a_failure(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    await setup(hass, entry)
+    household.reads.clear()
+    familyfi.answers[("GET", "/api/v1/rules")] = (503, {"error": {"code": "unavailable", "message": "Busy."}})
+    await refresh(hass, freezer)
+    del familyfi.answers[("GET", "/api/v1/rules")]
+    # FamilyFi may have been updated while it didn't answer.
+    household.api_version = "2.1.0"
+    await refresh(hass, freezer)
+    assert [path for path, _ in household.reads if path == "/api/v1/health"] == ["/api/v1/health"]
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"update_familyfi_{entry.entry_id}") is not None
