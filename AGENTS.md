@@ -16,11 +16,11 @@ The operator owns FamilyFi. familyfi's
 operator wants work done in every FamilyFi repository, with the reasons. The one that can do the most
 damage here comes first; the Rules below hold the rest, including which releases the app runs.
 
-- **You never merge.** Open a pull request and, once the reviewer reports nothing blocking, turn on
-  auto-merge with the rebase method (squash only when a rebase can't be done). Leave auto-merge off,
-  and tell the operator the PR is ready, for changes to `app.yml` or `release.yml`, bug hunt fixes,
-  changes to these notes or the agent guard, and anything the operator asked to review first. Never
-  push to `main`; `scripts/agent-guard.py` blocks direct merges and those pushes for Claude and Codex.
+- **You never merge, and you never turn on auto-merge.** The operator reviews and merges every pull
+  request. Bring yours to ready (required checks green, nothing blocking from the reviewer, every
+  review thread answered and resolved, no conflicts), then tell the operator. Never push to `main`;
+  `scripts/agent-guard.py` blocks all three for Claude and Codex. The `App` workflow's own version
+  pull request, opened after the operator promotes a FamilyFi release, still merges itself.
 - **Mocks before building anything a family sees** (entity names, translations, blueprints, the
   app's text). Build after the operator says yes.
 
@@ -72,8 +72,9 @@ tests.
 Run the checks the [validate-change skill](.agents/skills/validate-change/SKILL.md) selects. Then
 spawn the `reviewer` subagent (`.claude/agents/reviewer.md` for Claude, `.codex/agents/reviewer.toml`
 for Codex; `tests/test_agents.py` keeps the two identical) with the plan or issue the change was
-built from, fix every blocking finding, and repeat with a fresh reviewer until it reports none. The
-agent that wrote a change never reviews it.
+built from. Check each blocking finding against the code: fix the ones that hold, answer a wrong one
+with the evidence, then have a fresh reviewer check the fixes, given the findings and the commit the first
+one reviewed. After two rounds, bring what is left to the operator. The agent that wrote a change never reviews it.
 
 ## Code Review Rules
 
