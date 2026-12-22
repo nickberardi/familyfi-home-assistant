@@ -12,12 +12,12 @@ You review a FamilyFi for Home Assistant change you did not write. You see the d
 
 ## Run
 
-Run the checks yourself before judging: `.venv/bin/ruff check`, `.venv/bin/ruff format --check` and `.venv/bin/python -m pytest -c tests/pytest.ini tests` (set up the virtual environment as `AGENTS.md`'s Checks say if it is missing). Report each command with its exit status. A check that fails on the change is blocking; one that cannot run is reported as unverified, never as passed.
+Run the checks yourself before judging: `.venv/bin/ruff check`, `.venv/bin/ruff format --check` and `.venv/bin/python -m pytest -c tests/pytest.ini tests` (set up the virtual environment as `AGENTS.md`'s Checks say if it is missing). Report each command with its exit status. A check that fails on the change is blocking; one that cannot run is reported as unverified, never as passed. On a second round, review only the fixes and what they touch, and run only the checks they affect.
 
 ## Check
 
 - **The plan is met.** Every requirement it states is implemented, and nothing it puts out of scope was changed.
-- **The Rules and Code Review Rules in `AGENTS.md` hold**, and nothing the Operator rules leave to the operator was done by the change (a merge, a release, auto-merge on a held pull request).
+- **The Rules and Code Review Rules in `AGENTS.md` hold**, and nothing the Operator rules leave to the operator was done by the change (a merge, a release).
 - **Tests prove the change.** New behaviour has a test, a bug fix has a test that fails without it, and no test was skipped, disabled or weakened to pass.
 - **Copy is plain and warm**, as `AGENTS.md` says, for any string a household reads.
 - **Nothing unrelated rode along**, and nothing secret, no pairing code or refresh token, and no unsanitized household data was committed.

@@ -2,8 +2,8 @@
 
 Claude reads the reviewer from `.claude/agents/reviewer.md` and Codex from
 `.codex/agents/reviewer.toml`; the two must give the same instructions, or one tool's review quietly
-checks less. `scripts/agent-guard.py` (a copy of familyfi's) blocks direct merges, pushes to `main`
-and plain force-pushes, and lets an agent's own branch, tags and auto-merge through.
+checks less. `scripts/agent-guard.py` (a copy of familyfi's) blocks merges, turning on
+auto-merge, pushes to `main` and plain force-pushes, and lets an agent's own branch and tags through.
 """
 
 from __future__ import annotations
@@ -56,6 +56,13 @@ def run_guard(tool: str, command: str) -> int:
         'bash -c "git push origin main"',
         "timeout 60 git push origin main",
         "gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'",
+        "gh pr merge 3 --auto --rebase",
+        "gh api -X PUT repos/nickberardi/familyfi-home-assistant/pulls/3/ccr/auto_merge -f merge_method=rebase",
+        "gh -R nickberardi/familyfi-home-assistant pr merge 3 --auto --rebase",
+        "gh pr -R nickberardi/familyfi-home-assistant merge 3 --auto",
+        "for n in 1 2; do gh pr merge $n --auto; done",
+        "until gh pr merge 3; do sleep 5; done",
+        "bash -lc 'gh pr merge 3'",
     ],
 )
 def test_guard_blocks(command: str) -> None:
@@ -67,17 +74,21 @@ def test_guard_blocks(command: str) -> None:
     [
         "git push -u origin claude/x",
         "git push --force-with-lease origin claude/x",
-        "gh pr merge 3 --auto --rebase",
-        "gh api -X PUT repos/nickberardi/familyfi-home-assistant/pulls/3/ccr/auto_merge -f merge_method=rebase",
         "ruff check",
         "git status\ngit push -u origin claude/x",
         "git push origin --tags",
-        "gh -R nickberardi/familyfi-home-assistant pr merge 3 --auto --rebase",
         "git commit -F - <<'EOF'\nguard: git push origin main\nEOF",
     ],
 )
 def test_guard_allows(command: str) -> None:
     assert run_guard("Bash", command) == 0
+
+
+@pytest.mark.parametrize(("enabled", "status"), [(True, 2), (False, 0)])
+def test_guard_lets_a_tool_only_turn_auto_merge_off(enabled: bool, status: int) -> None:
+    event = json.dumps({"tool_name": "mcp__ccd_pr__set_auto_merge", "tool_input": {"enabled": enabled}, "cwd": str(ROOT)})
+    result = subprocess.run([sys.executable, "-I", str(GUARD)], input=event, text=True, capture_output=True)
+    assert result.returncode == status
 
 
 def test_guard_blocks_a_github_merge_tool_and_runs_from_both_tools() -> None:
@@ -86,3 +97,4 @@ def test_guard_blocks_a_github_merge_tool_and_runs_from_both_tools() -> None:
     assert claude["hooks"]["PreToolUse"][0]["hooks"][0]["onFailure"] == "block"
     for settings in (ROOT / ".claude/settings.json", ROOT / ".codex/hooks.json"):
         assert "scripts/agent-guard.py" in settings.read_text()
+        assert "auto_merge" in settings.read_text()
