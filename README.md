@@ -132,7 +132,7 @@ linter.
 **Versions.** The app's version is the FamilyFi release it runs. When FamilyFi's Promote workflow
 moves `latest`, it sends this repository the release's tag and image digest; the `App` workflow
 builds `ghcr.io/nickberardi/familyfi-home-assistant:<version>` from that image and opens a PR raising
-the app's version, which merges itself once checks pass. Home Assistant offers the update then. It
+the app's version, which the operator merges. Home Assistant offers the update then. It
 refuses a release older than FamilyFi 2.2.0, and rebuilding an older release pushes its image without
 moving the app back.
 

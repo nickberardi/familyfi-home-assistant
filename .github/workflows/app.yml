@@ -4,7 +4,7 @@ name: App
 # adding the PostgreSQL server an app needs, and tags it with the release's full version: Home
 # Assistant pulls the tag its app version names, and offers an update only when that version
 # changes. Then it opens a PR raising the app's version to the release, with the release's notes at
-# the top of the app's changelog, which merges itself once main's checks pass.
+# the top of the app's changelog, which the operator merges.
 #
 # FamilyFi's Promote workflow sends `familyfi-release` with the tag and digest each time it moves
 # :latest. Run it by hand to rebuild one.
@@ -82,7 +82,8 @@ jobs:
 
   version:
     needs: image
-    # One version PR at a time, so two releases promoted close together never edit the same line at once.
+    # One job at a time. If a version PR is still open when the next release is promoted, the two
+    # conflict once either merges: close the older one.
     concurrency:
       group: app-version
       cancel-in-progress: false
@@ -152,10 +153,7 @@ jobs:
           git commit -am "Offer FamilyFi $version in Home Assistant"
           git push --force origin "$branch"
           body="Raises FamilyFi for Home Assistant to $version, now on FamilyFi's :latest, and adds its release notes to the app's changelog. Its image is built and pushed. Once this merges, Home Assistant offers the update with those notes."
-          node_id="$(jq -n --arg head "$branch" --arg title "Offer FamilyFi $version in Home Assistant" --arg body "$body" \
-            '{base: "main", head: $head, title: $title, body: $body}' | api -X POST --data @- "$pulls" | jq -r .node_id)"
-          # It merges itself once main's required checks pass, as Dependabot's PRs do.
-          jq -n --arg id "$node_id" \
-            '{query: "mutation($id: ID!) { enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH }) { clientMutationId } }", variables: {id: $id}}' \
-            | api -X POST --data @- https://api.github.com/graphql | jq -e '.errors == null' >/dev/null \
-            || echo "::warning::Could not turn on auto-merge for $branch; merge it once its checks pass"
+          url="$(jq -n --arg head "$branch" --arg title "Offer FamilyFi $version in Home Assistant" --arg body "$body" \
+            '{base: "main", head: $head, title: $title, body: $body}' | api -X POST --data @- "$pulls" | jq -er .html_url)" \
+            || { echo "::error::Could not open the PR from $branch"; exit 1; }
+          echo "Opened $url for the operator to merge" >> "$GITHUB_STEP_SUMMARY"
