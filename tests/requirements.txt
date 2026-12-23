@@ -1,3 +1,5 @@
 # The Home Assistant integration's test harness: Home Assistant itself, pinned by this release of it.
 pytest-homeassistant-custom-component==0.13.375
+# The version that Home Assistant release pins; habluetooth 10 breaks the harness's Bluetooth fixtures.
+habluetooth==7.1.2
 ruff==0.17.7
