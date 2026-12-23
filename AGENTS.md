@@ -19,8 +19,8 @@ damage here comes first; the Rules below hold the rest, including which releases
 - **You never merge, and you never turn on auto-merge.** The operator reviews and merges every pull
   request. Bring yours to ready (required checks green, nothing blocking from the reviewer, every
   review thread answered and resolved, no conflicts), then tell the operator. Never push to `main`;
-  `scripts/agent-guard.py` blocks all three for Claude and Codex. The `App` workflow's own version
-  pull request, opened after the operator promotes a FamilyFi release, still merges itself.
+  `scripts/agent-guard.py` blocks all three for Claude and Codex. The `App` workflow's version
+  pull request waits for the operator too; Home Assistant offers a promoted release once it merges.
 - **Mocks before building anything a family sees** (entity names, translations, blueprints, the
   app's text). Build after the operator says yes.
 
