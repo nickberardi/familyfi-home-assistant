@@ -57,18 +57,23 @@ actions:
         {% set m = trigger.to_state.attributes.get('minutes') or 0 %}
         {% set h = m // 60 %}{% set r = m % 60 %}
         {{ ([(h ~ (' hour' if h == 1 else ' hours')) if h else '', (r ~ (' minute' if r == 1 else ' minutes')) if r else ''] | select | join(' ')) }}
-      # The same words as FamilyFi's own alert for an ask.
+      # "30 more minutes", "1 more hour", "1 hour 30 minutes more".
+      asked: >-
+        {% set m = trigger.to_state.attributes.get('minutes') or 0 %}
+        {% if not length %}more time
+        {% elif m > 60 and m % 60 %}{{ length }} more
+        {% else %}{{ length | replace(' ', ' more ') }}{% endif %}
+      # The same words as FamilyFi's own alert for an ask. The body leaves the length to the buttons,
+      # which each give their own.
       title: >-
         {% if trigger.to_state.attributes.get('about') == 'pause' %}
-        {{ (who ~ ' asked to unblock ' ~ thing if thing else who ~ ' asked to be unpaused') ~ (' for ' ~ length if length else '') }}
+        {{ (who ~ ' asked to unblock ' ~ thing if thing else who ~ ' asked to be unblocked') ~ (' for ' ~ length if length else '') }}
         {% else %}
-        {{ who ~ ' asked for more time' ~ (' on ' ~ thing if thing else '') }}
+        {{ who ~ ' asked for ' ~ asked ~ (' on ' ~ thing if thing else '') }}
         {% endif %}
       message: >-
-        {% if trigger.to_state.attributes.get('about') == 'pause' %}Open FamilyFi to answer.
-        {% elif length and rule %}{{ length }} off {{ rule }}.
-        {% elif rule %}Time off {{ rule }}.
-        {% elif length %}{{ length }} more.
+        {% if trigger.to_state.attributes.get('about') == 'pause' %}Yes unblocks {{ thing or who }}.
+        {% elif rule %}Yes lifts all of {{ rule }} {{ 'on ' ~ thing if thing else 'for ' ~ who }}.
         {% else %}Open FamilyFi to answer.{% endif %}
       blocked_switch: >-
         {{ device_entities(device_id(trigger.entity_id)) | select('match', 'switch\.') | first }}
