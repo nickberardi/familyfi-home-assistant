@@ -49,6 +49,8 @@ actions:
   - variables:
       ask_id: "{{ trigger.to_state.attributes.ask_id }}"
       who: "{{ trigger.to_state.attributes.get('from') or 'Your child' }}"
+      # Inside a sentence.
+      them: "{{ trigger.to_state.attributes.get('from') or 'your child' }}"
       # On a shared Thing, `from` is the child who asked and `thing` is what they asked to use.
       thing: "{{ trigger.to_state.attributes.get('thing') or '' }}"
       rule: "{{ trigger.to_state.attributes.get('rule') or '' }}"
@@ -63,8 +65,8 @@ actions:
         {% if not length %}more time
         {% elif m > 60 and m % 60 %}{{ length }} more
         {% else %}{{ length | replace(' ', ' more ') }}{% endif %}
-      # The same words as FamilyFi's own alert for an ask. The body leaves the length to the buttons,
-      # which each give their own.
+      # The title is FamilyFi's own alert for an ask. The body says what a yes does as that alert does,
+      # but leaves the length to the buttons, which each give their own whatever was asked.
       title: >-
         {% if trigger.to_state.attributes.get('about') == 'pause' %}
         {{ (who ~ ' asked to unblock ' ~ thing if thing else who ~ ' asked to be unblocked') ~ (' for ' ~ length if length else '') }}
@@ -72,8 +74,8 @@ actions:
         {{ who ~ ' asked for ' ~ asked ~ (' on ' ~ thing if thing else '') }}
         {% endif %}
       message: >-
-        {% if trigger.to_state.attributes.get('about') == 'pause' %}Yes unblocks {{ thing or who }}.
-        {% elif rule %}Yes lifts all of {{ rule }} {{ 'on ' ~ thing if thing else 'for ' ~ who }}.
+        {% if trigger.to_state.attributes.get('about') == 'pause' %}Yes unblocks {{ thing or them }}.
+        {% elif rule %}Yes lifts all of {{ rule }} {{ 'on ' ~ thing if thing else 'for ' ~ them }}.
         {% else %}Open FamilyFi to answer.{% endif %}
       blocked_switch: >-
         {{ device_entities(device_id(trigger.entity_id)) | select('match', 'switch\.') | first }}
