@@ -88,7 +88,7 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
             household = (await self.client.request("GET", "/api/v1/settings/household"))["household"]
             checkup = (await self.client.request("GET", "/api/v1/checkup"))["checkup"]
             if self._health_due():
-                self._health = await self.client.health()
+                self._health = await self.client.health() or {}
                 self._health_read = dt_util.utcnow()
                 self._installer = await self._read_installer(self._health)
             health, installer = self._health or {}, self._installer
