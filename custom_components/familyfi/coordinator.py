@@ -15,7 +15,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import FamilyFiAuthError, FamilyFiClient, FamilyFiError
-from .const import DOMAIN, INSTALLER_INTERVAL, MIN_API_VERSION, SCAN_INTERVAL
+from .const import DOMAIN, INSTALLER_INTERVAL, MIN_API_VERSION, NEWEST_API_MAJOR, SCAN_INTERVAL, SIMPLER_API_VERSION
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -147,9 +147,20 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
         self._health_read = None
         self._installer_read = None
 
+    async def async_simpler_api(self) -> bool:
+        """Whether FamilyFi takes the 3.0 paths, read now, just before a write: FamilyFi may have been
+        updated since the last refresh. A 2.x FamilyFi ignores a `ruleId` it doesn't know, so a rule's
+        unblock sent to one would unblock the whole group."""
+        health = await self.client.health()
+        if health.get("apiVersion") != (self._health or {}).get("apiVersion"):
+            # The next refresh reads it for the entities and Repairs too.
+            self._health_read = None
+        return _version(str(health.get("apiVersion") or "0.0.0")) >= _version(SIMPLER_API_VERSION)
+
     def _sync_api_version(self, data: FamilyFiData) -> None:
-        """A repair asking for an update while FamilyFi is older than this integration needs."""
+        """A repair while FamilyFi is older than this integration needs, or newer than it knows."""
         version = str(data.health.get("apiVersion") or "0.0.0")
+        self._sync_newer_familyfi(version)
         issue_id = f"update_familyfi_{self.config_entry.entry_id}"
         if _version(version) < _version(MIN_API_VERSION):
             ir.async_create_issue(
@@ -160,6 +171,22 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
                 severity=ir.IssueSeverity.WARNING,
                 translation_key="update_familyfi",
                 translation_placeholders={"version": version, "needed": MIN_API_VERSION},
+                data={"entry_id": self.config_entry.entry_id},
+            )
+        else:
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+
+    def _sync_newer_familyfi(self, version: str) -> None:
+        issue_id = f"update_integration_{self.config_entry.entry_id}"
+        if _version(version)[0] > NEWEST_API_MAJOR:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="update_integration",
+                translation_placeholders={"version": version},
                 data={"entry_id": self.config_entry.entry_id},
             )
         else:

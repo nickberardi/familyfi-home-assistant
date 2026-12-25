@@ -47,23 +47,27 @@ def status_line(group: dict[str, Any]) -> str | None:
     return status.get("line") if status else None
 
 
-def block_path(group: dict[str, Any]) -> str:
-    """What turning the Blocked switch on sends, as FamilyFi says (`status.block`).
+def block_calls(group: dict[str, Any]) -> dict[str, tuple[str, dict[str, Any]]]:
+    """What turning the Blocked switch on sends, as FamilyFi says (`status.block`): `new` from 3.0, `old` on 2.x.
 
-    It puts a Block button default lifted for the group back, or ends a pause's break, so the group
-    reads Blocked again; otherwise, and on a FamilyFi that doesn't say, it pauses all internet.
+    It puts a Block button default lifted for the group back, or ends a break in its block, so the group
+    reads Blocked again; otherwise, and on a FamilyFi that doesn't say, it blocks all internet.
     """
     group_path = f"/api/v1/groups/{group['id']}"
     block = (card(group) or {}).get("block") or {}
     if block.get("run") == "resume":
-        return f"{group_path}/unblock/end"
+        return {"new": (f"{group_path}/resume", {"of": "unblock"}), "old": (f"{group_path}/unblock/end", {})}
     if block.get("run") == "resumeRule" and block.get("ruleId"):
-        return f"{group_path}/rules/{block['ruleId']}/resume"
-    return f"{group_path}/rules/internet/pause"
+        rule_id = block["ruleId"]
+        return {"new": (f"{group_path}/resume", {"ruleId": rule_id}), "old": (f"{group_path}/rules/{rule_id}/resume", {})}
+    return {"new": (f"{group_path}/block", {}), "old": (f"{group_path}/rules/internet/pause", {})}
 
 
 def unblock(group: dict[str, Any]) -> dict[str, Any] | None:
-    """What the card's Unblock button sends now, or None while it shows no Unblock."""
+    """What the card's Unblock button sends now on a 2.x FamilyFi, or None while it shows no Unblock.
+
+    From 3.0 FamilyFi works that out itself when it is told the answer.
+    """
     status = card(group)
     return status.get("unblock") if status else None
 

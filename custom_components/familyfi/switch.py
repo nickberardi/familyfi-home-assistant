@@ -11,10 +11,10 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .actions import write
+from .actions import post, simpler_api, write
 from .api import wire_time
 from .coordinator import FamilyFiConfigEntry, FamilyFiCoordinator
-from .display import block_path, block_switch_on, card, unblock
+from .display import block_calls, block_switch_on, card, unblock
 from .entity import FamilyFiEntity, FamilyFiGroupEntity
 
 PARALLEL_UPDATES = 1
@@ -50,7 +50,7 @@ class BlockedSwitch(FamilyFiGroupEntity, SwitchEntity):
     """The group's Blocked switch, as FamilyFi's card badge: on while it reads Blocked.
 
     Off is the group's unblock, which lifts its Block button default too. On makes it Blocked again:
-    it puts a lifted default back, or else pauses all internet (`block_path`).
+    it puts a lifted default back, or else blocks all internet (`block_calls`).
     """
 
     _attr_translation_key = "blocked"
@@ -62,27 +62,40 @@ class BlockedSwitch(FamilyFiGroupEntity, SwitchEntity):
     def is_on(self) -> bool:
         return block_switch_on(self.familyfi_group)
 
+    @property
+    def _path(self) -> str:
+        return f"/api/v1/groups/{self.group_id}"
+
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await write(self.coordinator, "POST", block_path(self.familyfi_group), {})
+        await post(self.coordinator, **block_calls(self.familyfi_group))
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await write(self.coordinator, "POST", f"/api/v1/groups/{self.group_id}/unblock", {})
+        await write(self.coordinator, "POST", f"{self._path}/unblock", {})
 
     # Actions on the group, called through the Blocked switch (actions.py).
     async def async_pause(self, until: str | None) -> None:
-        await write(self.coordinator, "POST", f"/api/v1/groups/{self.group_id}/rules/internet/pause", {"until": until})
+        body = {"until": until}
+        await post(self.coordinator, new=(f"{self._path}/block", body), old=(f"{self._path}/rules/internet/pause", body))
 
     async def async_extend(self, minutes: int) -> None:
-        await write(self.coordinator, "POST", f"/api/v1/groups/{self.group_id}/rules/internet/extend", {"minutes": minutes})
+        await post(
+            self.coordinator,
+            new=(f"{self._path}/extend", {"of": "block", "minutes": minutes}),
+            old=(f"{self._path}/rules/internet/extend", {"minutes": minutes}),
+        )
 
     async def async_resume(self) -> None:
-        await write(self.coordinator, "POST", f"/api/v1/groups/{self.group_id}/rules/internet/resume", {})
+        await post(self.coordinator, new=(f"{self._path}/resume", {"of": "block"}), old=(f"{self._path}/rules/internet/resume", {}))
 
     async def async_unblock(self, until: str | None) -> None:
-        await write(self.coordinator, "POST", f"/api/v1/groups/{self.group_id}/unblock", {"until": until})
+        await write(self.coordinator, "POST", f"{self._path}/unblock", {"until": until})
 
     async def async_allow_rule(self, rule_id: str, until: str | None) -> None:
-        await write(self.coordinator, "POST", f"/api/v1/groups/{self.group_id}/rules/{rule_id}/allow", {"until": until})
+        await post(
+            self.coordinator,
+            new=(f"{self._path}/unblock", {"ruleId": rule_id, "until": until}),
+            old=(f"{self._path}/rules/{rule_id}/allow", {"until": until}),
+        )
 
     def waiting_ask(self, ask_id: str | None = None) -> dict[str, Any]:
         """The ask waiting now; with `ask_id`, only that one, so an old notification never answers a newer ask."""
@@ -100,13 +113,27 @@ class BlockedSwitch(FamilyFiGroupEntity, SwitchEntity):
     async def async_answer_ask(self, until: str | None, ask_id: str | None = None) -> None:
         """Yes, as a parent says it in the FamilyFi app.
 
+        FamilyFi works out what the yes lifts, for the time given or else the time asked for. One about a
+        single device ends that device's own block, so it needs no time; any other that names none needs
+        one here, as a yes from Home Assistant never lifts with no end.
+        """
+        ask = self.waiting_ask(ask_id)
+        if not await simpler_api(self.coordinator):
+            await self._answer_yes_before_3(ask, until)
+            return
+        if until is None and ask.get("about") != "rule" and not ask.get("minutes") and not ask.get("deviceMac"):
+            raise ServiceValidationError(translation_domain="familyfi", translation_key="answer_needs_time")
+        await write(self.coordinator, "POST", f"{self._path}/asks/{ask['id']}/answer", {"answer": "yes", **({"until": until} if until else {})})
+
+    async def _answer_yes_before_3(self, ask: dict[str, Any], until: str | None) -> None:
+        """Yes on a 2.x FamilyFi, which leaves working out what it lifts to the client.
+
         Time in a rule is that rule's allow with the ask. An ask to be unblocked is the card's own
         Unblock, as FamilyFi says it is now: a break in a pause that alone blocks (resume with the ask,
         until the time asked for), or the group's unblock, or its Block button rule paused for it,
         until then; FamilyFi answers the ask yes once nothing it is about blocks.
         """
-        ask = self.waiting_ask(ask_id)
-        group_path = f"/api/v1/groups/{self.group_id}"
+        group_path = self._path
         if ask.get("about") == "rule":
             body: dict[str, Any] = {"askId": ask["id"]}
             if until:
@@ -142,7 +169,8 @@ class BlockedSwitch(FamilyFiGroupEntity, SwitchEntity):
 
     async def async_decline_ask(self, ask_id: str | None = None) -> None:
         ask = self.waiting_ask(ask_id)
-        await write(self.coordinator, "POST", f"/api/v1/groups/{self.group_id}/asks/{ask['id']}/decline", None)
+        path = f"{self._path}/asks/{ask['id']}"
+        await post(self.coordinator, new=(f"{path}/answer", {"answer": "no"}), old=(f"{path}/decline", None))
 
 
 class RuleSwitch(FamilyFiEntity, SwitchEntity):
@@ -174,8 +202,12 @@ class RuleSwitch(FamilyFiEntity, SwitchEntity):
         rule = self._rule
         return bool(rule["enabled"]) if rule else None
 
+    async def _switch(self, enabled: bool) -> None:
+        path = f"/api/v1/rules/{self.rule_id}"
+        await post(self.coordinator, new=(f"{path}/enable", {"enabled": enabled}), old=(f"{path}/{'on' if enabled else 'off'}", None))
+
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await write(self.coordinator, "POST", f"/api/v1/rules/{self.rule_id}/on", None)
+        await self._switch(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await write(self.coordinator, "POST", f"/api/v1/rules/{self.rule_id}/off", None)
+        await self._switch(False)

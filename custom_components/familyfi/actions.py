@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -42,18 +44,41 @@ KNOWN_REFUSALS = {
 }
 
 
-async def write(coordinator: FamilyFiCoordinator, method: str, path: str, body: dict[str, Any] | None) -> Any:
-    """A write, then a fresh read so every entity shows what FamilyFi now says."""
+# A call to FamilyFi: its path and body.
+type Call = tuple[str, dict[str, Any] | None]
+
+
+@contextmanager
+def _refusals(coordinator: FamilyFiCoordinator) -> Iterator[None]:
+    """FamilyFi's refusals, as Home Assistant shows them."""
     try:
-        answer = await coordinator.client.request(method, path, body)
+        yield
     except FamilyFiAuthError as err:
         coordinator.config_entry.async_start_reauth(coordinator.hass)
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="signed_out") from err
     except FamilyFiError as err:
         key = err.code if err.code in KNOWN_REFUSALS else "refused"
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key=key, translation_placeholders={"message": str(err)}) from err
+
+
+async def write(coordinator: FamilyFiCoordinator, method: str, path: str, body: dict[str, Any] | None) -> Any:
+    """A write, then a fresh read so every entity shows what FamilyFi now says."""
+    with _refusals(coordinator):
+        answer = await coordinator.client.request(method, path, body)
     await coordinator.async_request_refresh()
     return answer
+
+
+async def simpler_api(coordinator: FamilyFiCoordinator) -> bool:
+    """Whether FamilyFi takes the 3.0 paths now."""
+    with _refusals(coordinator):
+        return await coordinator.async_simpler_api()
+
+
+async def post(coordinator: FamilyFiCoordinator, *, new: Call, old: Call) -> Any:
+    """A write whose path or body changed in FamilyFi 3.0: `new` from there on, `old` on 2.x."""
+    path, body = new if await simpler_api(coordinator) else old
+    return await write(coordinator, "POST", path, body)
 
 
 def until_from(call_data: dict[str, Any]) -> str | None:
