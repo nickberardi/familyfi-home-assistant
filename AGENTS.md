@@ -22,7 +22,8 @@ damage here comes first; the Rules below hold the rest, including which releases
   `scripts/agent-guard.py` blocks all three for Claude and Codex. The `App` workflow's version
   pull request waits for the operator too; Home Assistant offers a promoted release once it merges.
 - **Mocks before building anything a family sees** (entity names, translations, blueprints, the
-  app's text). Build after the operator says yes.
+  app's text). Build after the operator says yes. [docs/design.md](docs/design.md) says what a parent
+  meets in Home Assistant and the rules its names and words follow.
 
 ## Rules
 
