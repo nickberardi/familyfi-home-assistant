@@ -19,7 +19,7 @@ A parent who is an administrator and uses Home Assistant. Here FamilyFi is a swi
 | A device for each group, modelled **Person** or **Things** | The **Blocked** switch, **Status**, **Ask waiting**, **Internet blocked**, one **_Rule_ blocked** for each category, app or website rule that covers it, and the **Ask** event | `switch.py`, `sensor.py`, `binary_sensor.py`, `event.py` |
 | Actions | Pause, More time, Resume, Unblock, Allow a rule, Say yes to an ask, Say not now | `actions.py`, `services.yaml` |
 | Repairs | Each open problem Checkup finds, which goes away on its own once FamilyFi no longer finds it, and **Update FamilyFi** when the server is too old | `coordinator.py`, `translations/en.json` |
-| Phone notifications | Blueprints for an ask (30 minutes, 1 hour, Not now), a new Checkup problem and a new release | `blueprints/automation/familyfi` |
+| Phone notifications | Blueprints for an ask (30 minutes, 1 hour, Not now; Unblock and Not now when it is about one device, since a yes ends that device's block), a new Checkup problem and a new release | `blueprints/automation/familyfi` |
 | The app | FamilyFi itself, run and updated by Home Assistant | `familyfi/` |
 
 ## Design rules
