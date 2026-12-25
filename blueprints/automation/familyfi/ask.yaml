@@ -113,14 +113,18 @@ actions:
         event_type: mobile_app_notification_action
         event_data:
           action: "{{ not_now }}"
-      # Answered on another phone or in FamilyFi, or the ask closed.
+      # Answered on another phone or in FamilyFi, or the ask closed, or what it is about changed: an ask
+      # about one device is about the whole group once a parent blocks the group.
       - trigger: template
-        value_template: "{{ is_state(ask_waiting, 'off') }}"
+        value_template: "{{ is_state(ask_waiting, 'off') or (is_state(ask_waiting, 'on') and (state_attr(ask_waiting, 'device') is none) == (device | length > 0)) }}"
     timeout: !input wait
     continue_on_timeout: true
   - choose:
-      # Nobody answered here: take the ask off this phone.
-      - conditions: "{{ wait.trigger is none or wait.trigger.platform == 'template' }}"
+      # Nobody answered here, or the tap came after what the ask is about changed, so it no longer does
+      # what its button said: take the ask off this phone. FamilyFi still shows one that waits.
+      - conditions: >-
+          {{ wait.trigger is none or wait.trigger.platform == 'template'
+             or (is_state(ask_waiting, 'on') and (state_attr(ask_waiting, 'device') is none) == (device | length > 0)) }}
         sequence:
           - domain: mobile_app
             type: notify

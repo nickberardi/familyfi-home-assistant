@@ -18,6 +18,7 @@ TO_REDACT = {
     "token",
     "refreshToken",
     "mac",
+    "deviceMac",
     "ip",
     "ipAddress",
     "hostname",

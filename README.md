@@ -65,7 +65,7 @@ Import a blueprint to send FamilyFi to your phone through the Home Assistant app
 
 | Blueprint | What it does |
 | --- | --- |
-| [FamilyFi asks on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fask.yaml) | A request for more time, with **30 minutes**, **1 hour** and **Not now**. It clears from your phone once the ask is answered anywhere. |
+| [FamilyFi asks on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fask.yaml) | A request for more time, with **30 minutes**, **1 hour** and **Not now**, or **Unblock** and **Not now** for one device. It clears from your phone once the ask is answered anywhere. |
 | [FamilyFi Checkup problems on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fcheckup.yaml) | A new Checkup problem, opening Repairs. |
 | [FamilyFi update on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fupdate.yaml) | A new FamilyFi release, opening Updates. |
 
@@ -87,7 +87,7 @@ Each family member and group of things is a device in Home Assistant, under your
 | **Status** | Blocked, Unblocked or Online, as the group's card says. |
 | **Internet blocked** | On while all of the group's internet is off: paused, or an internet rule such as Bedtime is on now. |
 | **_Rule_ blocked**, one for each rule | On while that rule blocks the group now, named after the rule: **Streaming TV blocked**, **Social blocked**. One for each category, app or website rule the group has, with when it ends. |
-| **Ask waiting** | On while your child's ask for more time waits for an answer, with who asked, for what and for how long. |
+| **Ask waiting** | On while your child's ask for more time waits for an answer, with who asked, for what and for how long, and the device when they asked about one. |
 | **Ask** event | Fires once for each new ask, for automations. |
 
 Your FamilyFi itself has a switch for each rule, **Run Checkup**, Checkup's notes, and FamilyFi's update when FamilyFi runs on its own computer.
