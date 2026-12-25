@@ -68,3 +68,30 @@ async def test_ask_about_one_device_offers_no_length(hass: HomeAssistant, device
     shown = Template(actions, hass).async_render({"device": device, "yes_30": "Y30", "yes_60": "Y60", "not_now": "NO"})
     assert [action["title"] for action in shown] == titles
     assert (shown[0]["action"], shown[-1]["action"]) == ("Y30", "NO")
+
+
+@pytest.mark.parametrize(
+    ("notified", "state", "now", "closed"),
+    [
+        ("Emma's iPad", "on", "Emma's iPad", False),
+        ("Emma's iPad", "on", "one device", False),
+        ("Emma's iPad", "on", None, True),
+        ("", "on", None, False),
+        ("", "on", "Emma's iPad", True),
+        ("Emma's iPad", "off", None, True),
+        ("Emma's iPad", "unavailable", None, False),
+    ],
+)
+async def test_a_notification_closes_once_its_ask_is_about_something_else(
+    hass: HomeAssistant, notified: str, state: str, now: str | None, closed: bool
+) -> None:
+    """Unblock on a notification about one device never answers for the whole group, and the other way round."""
+    actions = (await hass.async_add_executor_job(loader.load_yaml, str(ASK)))["actions"]
+    # An entity that is off or unavailable carries no attributes.
+    hass.states.async_set("binary_sensor.ask", state, {"device": now} if state == "on" else {})
+    values = {"ask_waiting": "binary_sensor.ask", "device": notified}
+    assert Template(actions[2]["wait_for_trigger"][-1]["value_template"], hass).async_render(values) is closed
+    if state == "on":
+        # A tap that arrives first is checked again before it is sent.
+        tapped = {**values, "wait": {"trigger": {"platform": "event"}}}
+        assert Template(actions[3]["choose"][0]["conditions"], hass).async_render(tapped) is closed

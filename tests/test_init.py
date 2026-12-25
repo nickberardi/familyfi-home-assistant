@@ -170,8 +170,10 @@ async def test_a_yes_is_the_cards_unblock(hass: HomeAssistant, entry, familyfi, 
 async def test_an_ask_about_one_device_unblocks_that_device_alone(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
     mac = "02:00:00:00:00:01"
     household.devices[mac] = {"mac": mac, "name": None, "hostname": "iPad"}
-    household.groups[0] = group("g-abby", "Abby", ask={"id": "ask-d", **WAITING, "deviceMac": mac})
     await setup(hass, entry)
+    household.groups[0] = group("g-abby", "Abby", ask={"id": "ask-d", **WAITING, "deviceMac": mac})
+    await refresh(hass, freezer)
+    assert hass.states.get("event.abby_ask").attributes["device"] == "iPad"
     assert hass.states.get("binary_sensor.abby_ask_waiting").attributes["device"] == "iPad"
     # The group itself is not blocked, so its card has no Unblock; a length is not the device's to keep.
     await hass.services.async_call(DOMAIN, "answer_ask", {"entity_id": "switch.abby_blocked", "duration": {"minutes": 30}}, blocking=True)
@@ -432,9 +434,11 @@ async def test_a_group_deleted_in_familyfi_takes_its_device(hass: HomeAssistant,
 async def test_diagnostics_leave_out_names_tokens_and_addresses(hass: HomeAssistant, entry, familyfi: Household) -> None:
     from custom_components.familyfi.diagnostics import async_get_config_entry_diagnostics
 
+    mac = "02:00:00:00:00:01"
+    familyfi.groups[0] = group("g-abby", "Abby", ask={"id": "ask-d", **WAITING, "deviceMac": mac})
     await setup(hass, entry)
     text = str(await async_get_config_entry_diagnostics(hass, entry))
-    for secret in ("Abby", "familyfi.local", INSTANCE, DEVICE, "bearer-1"):
+    for secret in ("Abby", "familyfi.local", INSTANCE, DEVICE, "bearer-1", mac):
         assert secret not in text
 
 
