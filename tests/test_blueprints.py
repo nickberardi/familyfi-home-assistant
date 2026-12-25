@@ -76,6 +76,9 @@ async def test_ask_about_one_device_offers_no_length(hass: HomeAssistant, device
         ("Emma's iPad", "on", "Emma's iPad", False),
         ("Emma's iPad", "on", "one device", False),
         ("Emma's iPad", "on", None, True),
+        # Home Assistant hands a name of digits on as a number.
+        (360, "on", "360", False),
+        (360, "on", None, True),
         ("", "on", None, False),
         ("", "on", "Emma's iPad", True),
         ("Emma's iPad", "off", None, True),
@@ -83,7 +86,7 @@ async def test_ask_about_one_device_offers_no_length(hass: HomeAssistant, device
     ],
 )
 async def test_a_notification_closes_once_its_ask_is_about_something_else(
-    hass: HomeAssistant, notified: str, state: str, now: str | None, closed: bool
+    hass: HomeAssistant, notified: str | int, state: str, now: str | None, closed: bool
 ) -> None:
     """Unblock on a notification about one device never answers for the whole group, and the other way round."""
     actions = (await hass.async_add_executor_job(loader.load_yaml, str(ASK)))["actions"]
