@@ -29,6 +29,11 @@ SCOPE: Final = "home-assistant:full"
 
 # The API that draws each group's card (`?include=status`) and pairs Home Assistant as its own kind of device.
 MIN_API_VERSION: Final = "2.2.0"
+# From here every group takes block, unblock, resume and extend, each rule enable, and each ask one
+# answer. The paths used before it (2.x) leave this integration once no household runs 2.x.
+SIMPLER_API_VERSION: Final = "3.0.0"
+# The newest FamilyFi whose changes this integration knows: a later major may have moved them again.
+NEWEST_API_MAJOR: Final = 3
 
 # This integration's own version, which FamilyFi keeps as the paired device's `appVersion`: sent at
 # pairing and at every renewal, as every FamilyFi client does from API 2.3.0.

@@ -132,6 +132,10 @@
     "update_familyfi": {
       "title": "Update FamilyFi",
       "description": "This FamilyFi is on {version}. Home Assistant needs {needed} or later to show each group as FamilyFi does and to answer asks. Update FamilyFi to its latest release."
+    },
+    "update_integration": {
+      "title": "Update the FamilyFi integration",
+      "description": "This FamilyFi is on {version}, which is newer than this integration knows. Some of its switches and actions may not work until you update the FamilyFi integration."
     }
   },
   "exceptions": {

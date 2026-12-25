@@ -564,3 +564,130 @@ async def test_health_and_the_installer_are_read_every_refresh_while_an_install_
     household.reads.clear()
     await refresh(hass, freezer)
     assert [path for path, _ in household.reads if path in {"/api/v1/health", "/api/v1/settings/update"}] == []
+
+
+@pytest.fixture
+def familyfi_3(household: Household) -> Household:
+    """A FamilyFi 3.0: the same verbs on every group, one enable per rule and one answer per ask."""
+    household.api_version = "3.0.0"
+    return household
+
+
+GROUP = "/api/v1/groups/g-abby"
+
+
+async def test_3_0_takes_the_same_verbs_on_the_group(hass: HomeAssistant, entry, familyfi, familyfi_3: Household) -> None:
+    await setup(hass, entry)
+    abby = {"entity_id": "switch.abby_blocked"}
+    await hass.services.async_call("switch", "turn_on", abby, blocking=True)
+    await hass.services.async_call("switch", "turn_off", abby, blocking=True)
+    await hass.services.async_call(DOMAIN, "pause", {**abby, "duration": {"minutes": 30}}, blocking=True)
+    await hass.services.async_call(DOMAIN, "extend", {**abby, "minutes": 15}, blocking=True)
+    await hass.services.async_call(DOMAIN, "resume", abby, blocking=True)
+    await hass.services.async_call(DOMAIN, "unblock", abby, blocking=True)
+    await hass.services.async_call(DOMAIN, "allow_rule", {**abby, "rule": "switch.the_household_bedtime", "duration": {"minutes": 20}}, blocking=True)
+    pause_until, allow_until = familyfi_3.writes[2][2]["until"], familyfi_3.writes[6][2]["until"]
+    assert Z_TIME.match(pause_until) and Z_TIME.match(allow_until)
+    assert familyfi_3.writes == [
+        ("POST", f"{GROUP}/block", {}),
+        ("POST", f"{GROUP}/unblock", {}),
+        ("POST", f"{GROUP}/block", {"until": pause_until}),
+        ("POST", f"{GROUP}/extend", {"of": "block", "minutes": 15}),
+        ("POST", f"{GROUP}/resume", {"of": "block"}),
+        ("POST", f"{GROUP}/unblock", {"until": None}),
+        ("POST", f"{GROUP}/unblock", {"ruleId": "r-bed", "until": allow_until}),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("block", "write"),
+    [
+        ({"run": "block"}, ("block", {})),
+        ({"run": "resume"}, ("resume", {"of": "unblock"})),
+        ({"run": "resumeRule", "ruleId": "r-tv", "name": "Streaming TV"}, ("resume", {"ruleId": "r-tv"})),
+    ],
+)
+async def test_3_0_blocks_a_group_again_as_its_card_says(hass: HomeAssistant, entry, familyfi, familyfi_3: Household, block, write) -> None:
+    familyfi_3.groups[1] = group("g-tv", "TV", kind="things", status=card(badge="unblocked", block=block))
+    await setup(hass, entry)
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.tv_blocked"}, blocking=True)
+    verb, body = write
+    assert familyfi_3.writes == [("POST", f"/api/v1/groups/g-tv/{verb}", body)]
+
+
+async def test_3_0_switches_a_rule_with_enable(hass: HomeAssistant, entry, familyfi, familyfi_3: Household) -> None:
+    await setup(hass, entry)
+    for service in ("turn_off", "turn_on"):
+        await hass.services.async_call("switch", service, {"entity_id": "switch.the_household_bedtime"}, blocking=True)
+    assert familyfi_3.writes == [("POST", "/api/v1/rules/r-bed/enable", {"enabled": False}), ("POST", "/api/v1/rules/r-bed/enable", {"enabled": True})]
+
+
+async def test_3_0_answers_any_ask_by_its_id(hass: HomeAssistant, entry, familyfi, familyfi_3: Household, freezer) -> None:
+    abby = {"entity_id": "switch.abby_blocked"}
+    path = f"{GROUP}/asks/ask-1/answer"
+    # 3.0 sends no `status.unblock`: FamilyFi works out what a yes lifts.
+    for ask in ({"id": "ask-1", **WAITING}, {"id": "ask-1", **WAITING, "about": "rule", "ruleId": "r-bed"}):
+        familyfi_3.groups[0] = group("g-abby", "Abby", access="blocked", ask=ask, status={"badge": "blocked", "change": "none", "blocked": True})
+        if entry.state is ConfigEntryState.LOADED:
+            await refresh(hass, freezer)
+        else:
+            await setup(hass, entry)
+        familyfi_3.writes.clear()
+        await hass.services.async_call(DOMAIN, "answer_ask", abby, blocking=True)
+        await hass.services.async_call(DOMAIN, "answer_ask", {**abby, "duration": {"minutes": 45}}, blocking=True)
+        await hass.services.async_call(DOMAIN, "decline_ask", abby, blocking=True)
+        until = familyfi_3.writes[1][2]["until"]
+        assert Z_TIME.match(until)
+        assert familyfi_3.writes == [
+            ("POST", path, {"answer": "yes"}),
+            ("POST", path, {"answer": "yes", "until": until}),
+            ("POST", path, {"answer": "no"}),
+        ]
+
+
+async def test_3_0_a_yes_with_no_length_needs_one_unless_it_is_about_one_device(hass: HomeAssistant, entry, familyfi, familyfi_3: Household, freezer) -> None:
+    ask = {"id": "ask-l", "about": "pause", "state": "waiting", "at": "2026-11-29T01:00:00.000Z"}
+    familyfi_3.groups[0] = group("g-abby", "Abby", access="paused", ask=ask)
+    await setup(hass, entry)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "answer_ask", {"entity_id": "switch.abby_blocked"}, blocking=True)
+    assert familyfi_3.writes == []
+    familyfi_3.groups[0] = group("g-abby", "Abby", ask={**ask, "deviceMac": "02:00:00:00:00:01"})
+    await refresh(hass, freezer)
+    await hass.services.async_call(DOMAIN, "answer_ask", {"entity_id": "switch.abby_blocked"}, blocking=True)
+    # The phone notification's Yes always gives a length, which FamilyFi refuses for one device.
+    await hass.services.async_call(DOMAIN, "answer_ask", {"entity_id": "switch.abby_blocked", "duration": {"minutes": 30}}, blocking=True)
+    assert familyfi_3.writes == [("POST", f"{GROUP}/asks/ask-l/answer", {"answer": "yes"})] * 2
+
+
+async def test_a_familyfi_updated_since_the_last_read_takes_its_own_paths(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    await setup(hass, entry)
+    abby = {"entity_id": "switch.abby_blocked", "rule": "switch.the_household_bedtime"}
+    household.api_version = "3.0.0"
+    await hass.services.async_call(DOMAIN, "allow_rule", abby, blocking=True)
+    # Put back on 2.x, which would read the 3.0 write as one for the whole group.
+    household.api_version = "2.4.0"
+    await hass.services.async_call(DOMAIN, "allow_rule", abby, blocking=True)
+    assert household.writes == [
+        ("POST", f"{GROUP}/unblock", {"ruleId": "r-bed", "until": None}),
+        ("POST", f"{GROUP}/rules/r-bed/allow", {"until": None}),
+    ]
+
+
+async def test_nothing_is_sent_while_familyfi_does_not_say_its_version(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
+    await setup(hass, entry)
+    familyfi.answers[("GET", "/api/v1/health")] = (503, {"status": "starting"})
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.abby_blocked"}, blocking=True)
+    assert household.writes == []
+
+
+async def test_a_familyfi_newer_than_it_knows_asks_for_an_integration_update(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    household.api_version = "4.0.0"
+    await setup(hass, entry)
+    issue_id = f"update_integration_{entry.entry_id}"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is not None
+    household.api_version = "3.2.0"
+    freezer.tick(timedelta(minutes=30))
+    await refresh(hass, freezer)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
