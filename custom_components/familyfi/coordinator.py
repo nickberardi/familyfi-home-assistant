@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 import logging
 from typing import Any
+from urllib.parse import quote
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -43,6 +44,8 @@ class FamilyFiData:
     checkup: dict[str, Any]
     health: dict[str, Any]
     installer: dict[str, Any] | None = None
+    # The name of each device a waiting ask is about, by its MAC address.
+    asked_devices: dict[str, str] = field(default_factory=dict)
     # Not compared: a refresh that read nothing new leaves the entities alone (always_update=False).
     read_at: datetime = field(default_factory=dt_util.utcnow, compare=False)
 
@@ -87,6 +90,7 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
             rules = (await self.client.request("GET", "/api/v1/rules"))["rules"]
             household = (await self.client.request("GET", "/api/v1/settings/household"))["household"]
             checkup = (await self.client.request("GET", "/api/v1/checkup"))["checkup"]
+            asked_devices = await self._read_asked_devices(groups)
             if self._health_due():
                 self._health = await self.client.health() or {}
                 self._health_read = dt_util.utcnow()
@@ -106,10 +110,30 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
             checkup=checkup,
             health=health,
             installer=installer,
+            asked_devices=asked_devices,
         )
         self._sync_repairs(data)
         self._sync_api_version(data)
         return data
+
+    async def _read_asked_devices(self, groups: list[dict[str, Any]]) -> dict[str, str]:
+        """The names of the devices that waiting asks are about, read only while one waits. A device
+        FamilyFi can't answer for is left out, and its ask still shows."""
+        names: dict[str, str] = {}
+        for group in groups:
+            ask = group.get("ask") or {}
+            mac = ask.get("deviceMac")
+            if not mac or ask.get("state") != "waiting":
+                continue
+            try:
+                device = (await self.client.request("GET", f"/api/v1/devices/{quote(mac, safe='')}"))["device"]
+            except FamilyFiAuthError:
+                raise
+            except FamilyFiError as err:
+                _LOGGER.debug("FamilyFi did not name the device an ask is about: %s", err)
+                continue
+            names[mac] = device.get("name") or device.get("hostname") or "Unnamed device"
+        return names
 
     def _installing(self) -> bool:
         return ((self._installer or {}).get("lastRun") or {}).get("status") == "requested"

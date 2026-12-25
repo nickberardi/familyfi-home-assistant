@@ -269,7 +269,7 @@
     },
     "answer_ask": {
       "name": "Say yes to an ask",
-      "description": "Says yes to your child's ask waiting on this group, as you would in FamilyFi.",
+      "description": "Says yes to your child's ask waiting on this group, as you would in FamilyFi. When they asked about one device, that device is unblocked and any length is ignored.",
       "fields": {
         "duration": {
           "name": "For",

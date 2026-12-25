@@ -2,7 +2,7 @@ blueprint:
   name: FamilyFi asks on your phone
   description: >-
     When your child asks for more time in FamilyFi Me, your phone shows the ask with 30 minutes,
-    1 hour and Not now. Your answer goes to FamilyFi as if you'd answered there.
+    1 hour and Not now. When only one of their devices is blocked, it shows Unblock and Not now. Your answer goes to FamilyFi as if you'd answered there.
     Needs the Home Assistant app on your phone.
   domain: automation
   source_url: https://github.com/nickberardi/familyfi-home-assistant/blob/main/blueprints/automation/familyfi/ask.yaml
@@ -53,6 +53,8 @@ actions:
       them: "{{ trigger.to_state.attributes.get('from') or 'your child' }}"
       # On a shared Thing, `from` is the child who asked and `thing` is what they asked to use.
       thing: "{{ trigger.to_state.attributes.get('thing') or '' }}"
+      # The one device asked about, when only that device is blocked. A yes ends its block, so no length is given.
+      device: "{{ trigger.to_state.attributes.get('device') or '' }}"
       rule: "{{ trigger.to_state.attributes.get('rule') or '' }}"
       # "30 minutes", "1 hour", "1 hour 30 minutes", as FamilyFi writes a length.
       length: >-
@@ -68,13 +70,15 @@ actions:
       # The title is FamilyFi's own alert for an ask. The body says what a yes does as that alert does,
       # but leaves the length to the buttons, which each give their own whatever was asked.
       title: >-
-        {% if trigger.to_state.attributes.get('about') == 'pause' %}
+        {% if device %}
+        {{ who ~ ' asked to unblock ' ~ device }}
+        {% elif trigger.to_state.attributes.get('about') == 'pause' %}
         {{ (who ~ ' asked to unblock ' ~ thing if thing else who ~ ' asked to be unblocked') ~ (' for ' ~ length if length else '') }}
         {% else %}
         {{ who ~ ' asked for ' ~ asked ~ (' on ' ~ thing if thing else '') }}
         {% endif %}
       message: >-
-        {% if trigger.to_state.attributes.get('about') == 'pause' %}Yes unblocks {{ thing or them }}.
+        {% if trigger.to_state.attributes.get('about') == 'pause' %}Yes unblocks {{ device or thing or them }}.
         {% elif rule %}Yes lifts all of {{ rule }} {{ 'on ' ~ thing if thing else 'for ' ~ them }}.
         {% else %}Open FamilyFi to answer.{% endif %}
       blocked_switch: >-
@@ -92,13 +96,10 @@ actions:
     message: "{{ message }}"
     data:
       tag: "{{ tag }}"
-      actions:
-        - action: "{{ yes_30 }}"
-          title: 30 minutes
-        - action: "{{ yes_60 }}"
-          title: 1 hour
-        - action: "{{ not_now }}"
-          title: Not now
+      actions: >-
+        {{ ([{'action': yes_30, 'title': 'Unblock'}] if device else
+            [{'action': yes_30, 'title': '30 minutes'}, {'action': yes_60, 'title': '1 hour'}])
+           + [{'action': not_now, 'title': 'Not now'}] }}
   - wait_for_trigger:
       - trigger: event
         event_type: mobile_app_notification_action
@@ -112,14 +113,18 @@ actions:
         event_type: mobile_app_notification_action
         event_data:
           action: "{{ not_now }}"
-      # Answered on another phone or in FamilyFi, or the ask closed.
+      # Answered on another phone or in FamilyFi, or the ask closed, or what it is about changed: an ask
+      # about one device is about the whole group once a parent blocks the group.
       - trigger: template
-        value_template: "{{ is_state(ask_waiting, 'off') }}"
+        value_template: "{{ is_state(ask_waiting, 'off') or (is_state(ask_waiting, 'on') and (state_attr(ask_waiting, 'device') is none) == (device | string | length > 0)) }}"
     timeout: !input wait
     continue_on_timeout: true
   - choose:
-      # Nobody answered here: take the ask off this phone.
-      - conditions: "{{ wait.trigger is none or wait.trigger.platform == 'template' }}"
+      # Nobody answered here, or the tap came after what the ask is about changed, so it no longer does
+      # what its button said: take the ask off this phone. FamilyFi still shows one that waits.
+      - conditions: >-
+          {{ wait.trigger is none or wait.trigger.platform == 'template'
+             or (is_state(ask_waiting, 'on') and (state_attr(ask_waiting, 'device') is none) == (device | string | length > 0)) }}
         sequence:
           - domain: mobile_app
             type: notify
