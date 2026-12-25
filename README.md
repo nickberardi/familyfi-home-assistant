@@ -104,6 +104,8 @@ Your FamilyFi itself has a switch for each rule, **Run Checkup**, Checkup's note
 
 ## For contributors
 
+[docs/architecture.md](docs/architecture.md) says how the integration and the app are built, what each keeps and what is easy to break.
+
 | Path | |
 | --- | --- |
 | `custom_components/familyfi` | The integration. The Marketplace installs this folder; `hacs.json` names the repository. |
