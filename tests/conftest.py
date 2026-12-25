@@ -74,6 +74,8 @@ class Household:
             {"id": "quarantine", "name": "Quarantine", "kind": "quarantine", "enabled": True},
             {"id": "r-bed", "name": "Bedtime", "kind": "internet", "enabled": True, "groupIds": ["g-abby"]},
         ]
+        # Devices by MAC address, as `GET /devices/{mac}` answers one.
+        self.devices: dict[str, dict[str, Any]] = {}
         self.checkup: dict[str, Any] = {"findings": []}
         self.update: dict[str, Any] = {"available": False, "currentVersion": "2.1.0", "latestVersion": None}
         self.installer: dict[str, Any] = {"updater": {"configured": True}, "lastRun": None}
@@ -118,6 +120,11 @@ def familyfi(household: Household, aioclient_mock: AiohttpClientMocker) -> House
             "/api/v1/health": lambda: {"status": "ok", "version": "2.1.0", "apiVersion": household.api_version, "update": household.update},
             "/api/v1/settings/update": lambda: household.installer,
         }
+        if method == "GET" and path.startswith("/api/v1/devices/"):
+            device = household.devices.get(path.rsplit("/", 1)[1])
+            if device is None:
+                return AiohttpClientMockResponse(method, url, status=404, json={"error": {"code": "not_found", "message": "Device not found."}})
+            return AiohttpClientMockResponse(method, url, json={"device": device})
         if method == "GET" and path in reads:
             # Tagged as FamilyFi tags a read: a hash of its body, answered 304 when the request names it.
             body = reads[path]()
