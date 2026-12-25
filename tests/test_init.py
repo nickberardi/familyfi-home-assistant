@@ -633,7 +633,9 @@ async def test_3_0_a_yes_with_no_length_needs_one_unless_it_is_about_one_device(
     familyfi_3.groups[0] = group("g-abby", "Abby", ask={**ask, "deviceMac": "02:00:00:00:00:01"})
     await refresh(hass, freezer)
     await hass.services.async_call(DOMAIN, "answer_ask", {"entity_id": "switch.abby_blocked"}, blocking=True)
-    assert familyfi_3.writes == [("POST", f"{GROUP}/asks/ask-l/answer", {"answer": "yes"})]
+    # The phone notification's Yes always gives a length, which FamilyFi refuses for one device.
+    await hass.services.async_call(DOMAIN, "answer_ask", {"entity_id": "switch.abby_blocked", "duration": {"minutes": 30}}, blocking=True)
+    assert familyfi_3.writes == [("POST", f"{GROUP}/asks/ask-l/answer", {"answer": "yes"})] * 2
 
 
 async def test_a_familyfi_updated_since_the_last_read_takes_its_own_paths(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:

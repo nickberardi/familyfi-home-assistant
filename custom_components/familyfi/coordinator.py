@@ -151,7 +151,7 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
         """Whether FamilyFi takes the 3.0 paths, read now, just before a write: FamilyFi may have been
         updated since the last refresh. A 2.x FamilyFi ignores a `ruleId` it doesn't know, so a rule's
         unblock sent to one would unblock the whole group."""
-        health = await self.client.health()
+        health = await self.client.health() or {}
         if health.get("apiVersion") != (self._health or {}).get("apiVersion"):
             # The next refresh reads it for the entities and Repairs too.
             self._health_read = None

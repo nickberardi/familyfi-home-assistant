@@ -114,14 +114,16 @@ class BlockedSwitch(FamilyFiGroupEntity, SwitchEntity):
         """Yes, as a parent says it in the FamilyFi app.
 
         FamilyFi works out what the yes lifts, for the time given or else the time asked for. One about a
-        single device ends that device's own block, so it needs no time; any other that names none needs
-        one here, as a yes from Home Assistant never lifts with no end.
+        single device ends that device's own block for good, so FamilyFi takes no time with it and none given
+        here is sent; any other that names none needs one, as a yes from Home Assistant never lifts with no end.
         """
         ask = self.waiting_ask(ask_id)
         if not await simpler_api(self.coordinator):
             await self._answer_yes_before_3(ask, until)
             return
-        if until is None and ask.get("about") != "rule" and not ask.get("minutes") and not ask.get("deviceMac"):
+        if ask.get("deviceMac"):
+            until = None
+        elif until is None and ask.get("about") != "rule" and not ask.get("minutes"):
             raise ServiceValidationError(translation_domain="familyfi", translation_key="answer_needs_time")
         await write(self.coordinator, "POST", f"{self._path}/asks/{ask['id']}/answer", {"answer": "yes", **({"until": until} if until else {})})
 
