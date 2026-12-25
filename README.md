@@ -21,7 +21,7 @@
 
 - **Block and unblock from anywhere in Home Assistant.** Each family member and each group of things gets a **Blocked** switch, which is on whenever FamilyFi shows them as Blocked. Turn it off to unblock them, as Unblock does in FamilyFi. Turn it on to block them again, as Block does. If their Block button rule, such as Streaming TV, was lifted, that rule goes back on. Otherwise their internet pauses.
 - **Use FamilyFi in your automations.** FamilyFi's actions work in any automation, script or dashboard, so you can unblock the TV when the chores list is done.
-- **Answer asks from your phone.** When your child asks for more time in FamilyFi Me, your phone shows the ask with **30 minutes**, **1 hour** and **Not now**. Answer it anywhere and the notification clears itself.
+- **Answer asks from your phone.** When your child asks for more time in FamilyFi Me, your phone shows the ask with **30 minutes**, **1 hour** and **Not now**, or **Unblock** and **Not now** when only one of their devices is blocked. Answer it anywhere and the notification clears itself.
 - **See what's on and off.** Each group's status reads the way its card does in FamilyFi: Blocked, Unblocked or Online. Every rule, such as Bedtime or Homework, has its own switch. Each group also shows which of its rules block it right now, by name, apart from whether its internet is off.
 - **See Checkup's problems in Repairs.** Anything Checkup finds shows up in Home Assistant's Repairs, and goes away once it's fixed.
 - **Get FamilyFi updates in Home Assistant.** New FamilyFi releases appear in Home Assistant's Updates. With FamilyFi for Home Assistant, or once FamilyFi's updater is set up, you can install them from there.
@@ -100,7 +100,7 @@ Your FamilyFi itself has a switch for each rule, **Run Checkup**, Checkup's note
 | `familyfi.extend`, `familyfi.resume` | Make a pause longer, or end it now. |
 | `familyfi.unblock` | Lift whatever blocks the group now, as its Unblock does, for a time or until someone changes it. |
 | `familyfi.allow_rule` | Lift one rule for the group for a while. |
-| `familyfi.answer_ask`, `familyfi.decline_ask` | Answer an ask as you would in FamilyFi. A yes does what the group's **Unblock** does now. Give `ask_id` to answer only that ask, so an old notification never answers a newer one. |
+| `familyfi.answer_ask`, `familyfi.decline_ask` | Answer an ask as you would in FamilyFi. A yes does what the group's **Unblock** does now; when your child asked about one device, it unblocks that device alone. Give `ask_id` to answer only that ask, so an old notification never answers a newer one. |
 
 ## For contributors
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 from typing import Any
+from urllib.parse import quote
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant, callback
@@ -103,7 +104,8 @@ class BlockedSwitch(FamilyFiGroupEntity, SwitchEntity):
         Time in a rule is that rule's allow with the ask. An ask to be unblocked is the card's own
         Unblock, as FamilyFi says it is now: a break in a pause that alone blocks (resume with the ask,
         until the time asked for), or the group's unblock, or its Block button rule paused for it,
-        until then; FamilyFi answers the ask yes once nothing it is about blocks.
+        until then; FamilyFi answers the ask yes once nothing it is about blocks. An ask about one
+        device blocked on its own ends that device's block, whatever the length, and leaves the group.
         """
         ask = self.waiting_ask(ask_id)
         group_path = f"/api/v1/groups/{self.group_id}"
@@ -112,6 +114,9 @@ class BlockedSwitch(FamilyFiGroupEntity, SwitchEntity):
             if until:
                 body["until"] = until
             await write(self.coordinator, "POST", f"{group_path}/rules/{ask['ruleId']}/allow", body)
+            return
+        if mac := ask.get("deviceMac"):
+            await write(self.coordinator, "POST", f"/api/v1/devices/{quote(mac, safe='')}/rules/internet/resume", {})
             return
         if until is None and ask.get("minutes"):
             until = wire_time(dt_util.utcnow() + timedelta(minutes=ask["minutes"]))

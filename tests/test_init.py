@@ -167,6 +167,24 @@ async def test_a_yes_is_the_cards_unblock(hass: HomeAssistant, entry, familyfi, 
     assert pause_path == "/api/v1/groups/g-tv/rules/r-video/pause" and Z_TIME.match(pause["until"])
 
 
+async def test_an_ask_about_one_device_unblocks_that_device_alone(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    mac = "02:00:00:00:00:01"
+    household.devices[mac] = {"mac": mac, "name": None, "hostname": "iPad"}
+    household.groups[0] = group("g-abby", "Abby", ask={"id": "ask-d", **WAITING, "deviceMac": mac})
+    await setup(hass, entry)
+    assert hass.states.get("binary_sensor.abby_ask_waiting").attributes["device"] == "iPad"
+    # The group itself is not blocked, so its card has no Unblock; a length is not the device's to keep.
+    await hass.services.async_call(DOMAIN, "answer_ask", {"entity_id": "switch.abby_blocked", "duration": {"minutes": 30}}, blocking=True)
+    assert household.writes == [("POST", f"/api/v1/devices/{mac}/rules/internet/resume", {})]
+    await hass.services.async_call(DOMAIN, "decline_ask", {"entity_id": "switch.abby_blocked"}, blocking=True)
+    assert household.writes[-1][1] == "/api/v1/groups/g-abby/asks/ask-d/decline"
+
+    # A device FamilyFi can't name leaves the ask, and everything else, showing.
+    household.devices.clear()
+    await refresh(hass, freezer)
+    assert hass.states.get("binary_sensor.abby_ask_waiting").attributes["device"] == "one device"
+
+
 async def test_a_yes_longer_than_the_pause_ends_it(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
     paused = group("g-abby", "Abby", access="paused", ask={"id": "ask-p", **WAITING})
     paused["suspension"]["until"] = "2026-11-29T00:00:00.000Z"

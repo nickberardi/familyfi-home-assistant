@@ -45,12 +45,26 @@ ASK = Path(__file__).parent.parent / "blueprints/automation/familyfi/ask.yaml"
             "Emma asked to unblock Den TV",
             "Yes unblocks Den TV.",
         ),
+        (
+            {"about": "pause", "from": "Emma", "minutes": 30, "device": "Emma's iPad"},
+            "Emma asked to unblock Emma's iPad",
+            "Yes unblocks Emma's iPad.",
+        ),
     ],
 )
 async def test_ask_says_what_a_yes_does(hass: HomeAssistant, ask: dict, title: str, message: str) -> None:
     variables = await hass.async_add_executor_job(loader.load_yaml, str(ASK))
     templates = variables["actions"][0]["variables"]
     values = {"trigger": SimpleNamespace(to_state=SimpleNamespace(attributes=ask))}
-    for name in ("who", "them", "thing", "rule", "length", "asked", "title", "message"):
+    for name in ("who", "them", "thing", "device", "rule", "length", "asked", "title", "message"):
         values[name] = Template(templates[name], hass).async_render(values, parse_result=False)
     assert (values["title"], values["message"]) == (title, message)
+
+
+@pytest.mark.parametrize(("device", "titles"), [("", ["30 minutes", "1 hour", "Not now"]), ("Emma's iPad", ["Unblock", "Not now"])])
+async def test_ask_about_one_device_offers_no_length(hass: HomeAssistant, device: str, titles: list[str]) -> None:
+    """A yes ends that device's block, so its notification offers Unblock and never a length."""
+    actions = (await hass.async_add_executor_job(loader.load_yaml, str(ASK)))["actions"][1]["data"]["actions"]
+    shown = Template(actions, hass).async_render({"device": device, "yes_30": "Y30", "yes_60": "Y60", "not_now": "NO"})
+    assert [action["title"] for action in shown] == titles
+    assert (shown[0]["action"], shown[-1]["action"]) == ("Y30", "NO")
