@@ -65,9 +65,11 @@ def ask_attributes(coordinator: FamilyFiCoordinator, group: dict[str, Any], ask:
     """What was asked, for a notification: who, about what, for how long, and until when it waits.
 
     On a shared Thing `from` is the person who asked and `thing` is the Thing, so a notification
-    says what they asked to use; on a person's own group `thing` is None.
+    says what they asked to use; on a person's own group `thing` is None. `device` is the one device
+    the ask is about, when only that device is blocked, and None when the ask is about the group.
     """
     rule = coordinator.data.rules.get(ask.get("ruleId") or "")
+    mac = ask.get("deviceMac")
     asker = (ask.get("from") or {}).get("name")
     return {
         "ask_id": ask["id"],
@@ -76,6 +78,7 @@ def ask_attributes(coordinator: FamilyFiCoordinator, group: dict[str, Any], ask:
         "minutes": ask.get("minutes"),
         "from": asker or group["name"],
         "thing": group["name"] if asker else None,
+        "device": coordinator.data.asked_devices.get(mac, "one device") if mac else None,
         "asked_at": ask.get("at"),
         "expires_at": ask.get("expiresAt"),
     }

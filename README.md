@@ -21,7 +21,7 @@
 
 - **Block and unblock from anywhere in Home Assistant.** Each family member and each group of things gets a **Blocked** switch, which is on whenever FamilyFi shows them as Blocked. Turn it off to unblock them, as Unblock does in FamilyFi. Turn it on to block them again, as Block does. If their Block button rule, such as Streaming TV, was lifted, that rule goes back on. Otherwise their internet pauses.
 - **Use FamilyFi in your automations.** FamilyFi's actions work in any automation, script or dashboard, so you can unblock the TV when the chores list is done.
-- **Answer asks from your phone.** When your child asks for more time in FamilyFi Me, your phone shows the ask with **30 minutes**, **1 hour** and **Not now**. Answer it anywhere and the notification clears itself.
+- **Answer asks from your phone.** When your child asks for more time in FamilyFi Me, your phone shows the ask with **30 minutes**, **1 hour** and **Not now**, or **Unblock** and **Not now** when only one of their devices is blocked. Answer it anywhere and the notification clears itself.
 - **See what's on and off.** Each group's status reads the way its card does in FamilyFi: Blocked, Unblocked or Online. Every rule, such as Bedtime or Homework, has its own switch. Each group also shows which of its rules block it right now, by name, apart from whether its internet is off.
 - **See Checkup's problems in Repairs.** Anything Checkup finds shows up in Home Assistant's Repairs, and goes away once it's fixed.
 - **Get FamilyFi updates in Home Assistant.** New FamilyFi releases appear in Home Assistant's Updates. With FamilyFi for Home Assistant, or once FamilyFi's updater is set up, you can install them from there.
@@ -65,7 +65,7 @@ Import a blueprint to send FamilyFi to your phone through the Home Assistant app
 
 | Blueprint | What it does |
 | --- | --- |
-| [FamilyFi asks on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fask.yaml) | A request for more time, with **30 minutes**, **1 hour** and **Not now**. It clears from your phone once the ask is answered anywhere. |
+| [FamilyFi asks on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fask.yaml) | A request for more time, with **30 minutes**, **1 hour** and **Not now**, or **Unblock** and **Not now** for one device. It clears from your phone once the ask is answered anywhere. |
 | [FamilyFi Checkup problems on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fcheckup.yaml) | A new Checkup problem, opening Repairs. |
 | [FamilyFi update on your phone](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fnickberardi%2Ffamilyfi-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ffamilyfi%2Fupdate.yaml) | A new FamilyFi release, opening Updates. |
 
@@ -87,7 +87,7 @@ Each family member and group of things is a device in Home Assistant, under your
 | **Status** | Blocked, Unblocked or Online, as the group's card says. |
 | **Internet blocked** | On while all of the group's internet is off: paused, or an internet rule such as Bedtime is on now. |
 | **_Rule_ blocked**, one for each rule | On while that rule blocks the group now, named after the rule: **Streaming TV blocked**, **Social blocked**. One for each category, app or website rule the group has, with when it ends. |
-| **Ask waiting** | On while your child's ask for more time waits for an answer, with who asked, for what and for how long. |
+| **Ask waiting** | On while your child's ask for more time waits for an answer, with who asked, for what and for how long, and the device when they asked about one. |
 | **Ask** event | Fires once for each new ask, for automations. |
 
 Your FamilyFi itself has a switch for each rule, **Run Checkup**, Checkup's notes, and FamilyFi's update when FamilyFi runs on its own computer.
@@ -100,7 +100,7 @@ Your FamilyFi itself has a switch for each rule, **Run Checkup**, Checkup's note
 | `familyfi.extend`, `familyfi.resume` | Make a pause longer, or end it now. |
 | `familyfi.unblock` | Lift whatever blocks the group now, as its Unblock does, for a time or until someone changes it. |
 | `familyfi.allow_rule` | Lift one rule for the group for a while. |
-| `familyfi.answer_ask`, `familyfi.decline_ask` | Answer an ask as you would in FamilyFi. A yes does what the group's **Unblock** does now. Give `ask_id` to answer only that ask, so an old notification never answers a newer one. |
+| `familyfi.answer_ask`, `familyfi.decline_ask` | Answer an ask as you would in FamilyFi. A yes does what the group's **Unblock** does now; when your child asked about one device, it unblocks that device alone. Give `ask_id` to answer only that ask, so an old notification never answers a newer one. |
 
 ## For contributors
 
