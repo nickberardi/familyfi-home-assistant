@@ -86,6 +86,7 @@ Things that look wrong, or look safe to change, and are not.
 - **The refresh token changes on every renewal, and FamilyFi ends the sign-in if a spent one is used again after its replacement has been used.** That is why the new pair is saved first and renewals take a lock (`_bearer`).
 - **The installer read is the one read that leaves FamilyFi's database** (it may ask the updater and GitHub), so it has its own half-hour clock and is skipped while no update is offered.
 - **An older FamilyFi sends no card status.** The code falls back and raises a repair below `MIN_API_VERSION`; it does not fail. Keep the fallback when adding a field.
+- **FamilyFi 2.x and 3.0 take different paths, and a 2.x server ignores a `ruleId` it doesn't know,** so a rule's unblock sent to one would unblock the whole group. Every write that differs asks `async_simpler_api` first, which reads the server's version at that moment. Keep both until no supported FamilyFi is on 2.x.
 - **Quarantine has no switch** (`NOT_SWITCHABLE` in `switch.py`).
 - **`repository.yaml` is written by the `App` workflow, never by hand, and the app's `version` is raised by that workflow's pull request** ([AGENTS.md](../AGENTS.md) names the one case it is opened by hand). The workflow refuses an odd minor and anything before 2.2.0.
 - **The app serves port 7003 on the host as 7003.** Phones are given that number, so it cannot be remapped (`familyfi/config.yaml`).
