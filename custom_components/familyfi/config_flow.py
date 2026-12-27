@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from functools import partial
 import logging
 from typing import Any
 
@@ -21,6 +22,7 @@ from .api import (
     claim,
     decode_pairing_code,
     fetch_identity,
+    home_language,
 )
 from .const import CONF_DEVICE_ID, CONF_FROM_APP, CONF_INSTANCE_ID, CONF_PAIRING_CODE, CLIENT_TYPE, DOMAIN, SCOPE
 
@@ -54,7 +56,7 @@ class FamilyFiConfigFlow(ConfigFlow, domain=DOMAIN):
         target = (url or code.url).rstrip("/")
         session = async_get_clientsession(self.hass)
         try:
-            identity = await fetch_identity(session, target)
+            identity = await fetch_identity(session, target, home_language(self.hass))
             # A code made by another household's FamilyFi must not be spent here.
             if code.fingerprint and identity.get("keyFingerprint") != code.fingerprint:
                 return {}, {CONF_PAIRING_CODE: "other_household"}
@@ -63,14 +65,14 @@ class FamilyFiConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_mismatch(reason="other_household")
             else:
                 self._abort_if_unique_id_configured(updates={CONF_URL: target})
-            answer = await claim(session, target, code, DEVICE_NAME)
+            answer = await claim(session, target, code, DEVICE_NAME, home_language(self.hass))
         except FamilyFiConnectionError:
             return {}, {"base": "cannot_connect"}
         except FamilyFiError as err:
             _LOGGER.debug("FamilyFi refused the pairing code: %s (%s)", err, err.code)
             errors["base"] = "home_assistant_remote" if err.code == "home_assistant_remote" else "code_refused"
             return {}, errors
-        client = FamilyFiClient(self.hass, session, identity["instanceId"], target)
+        client = FamilyFiClient(self.hass, session, identity["instanceId"], target, partial(home_language, self.hass))
         await client.async_save_claim(answer)
         if answer["device"].get("scope") != SCOPE:
             # Not Home Assistant's own access: let it go rather than keep a sign-in that can't do its job.
@@ -105,7 +107,7 @@ class FamilyFiConfigFlow(ConfigFlow, domain=DOMAIN):
         self._app_slug = discovery_info.slug
         self._app_code = config.get("code")
         try:
-            identity = await fetch_identity(async_get_clientsession(self.hass), self._url)
+            identity = await fetch_identity(async_get_clientsession(self.hass), self._url, home_language(self.hass))
         except FamilyFiError:
             return self.async_abort(reason="cannot_connect")
         await self.async_set_unique_id(identity["instanceId"])
@@ -193,7 +195,7 @@ class FamilyFiConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             url = user_input[CONF_URL].rstrip("/")
             try:
-                identity = await fetch_identity(async_get_clientsession(self.hass), url)
+                identity = await fetch_identity(async_get_clientsession(self.hass), url, home_language(self.hass))
             except FamilyFiError:
                 errors["base"] = "cannot_connect"
             else:

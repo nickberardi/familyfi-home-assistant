@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 import json
@@ -73,6 +74,20 @@ def decode_pairing_code(code: str) -> PairingCode:
     return PairingCode(url, invite_id, token, payload.get("fingerprint"), payload.get("clientType"))
 
 
+def request_language(language: str, country: str | None) -> str:
+    """The `Accept-Language` FamilyFi writes its text by: a language, and the country its times and dates follow.
+
+    A region already in the language (`de-CH`, `es-419`) wins over the country. A script (`zh-Hans`) isn't one.
+    """
+    has_region = any(len(part) == 2 or part.isdigit() for part in language.split("-")[1:])
+    return f"{language}-{country}" if country and not has_region else language
+
+
+def home_language(hass: HomeAssistant) -> str:
+    """What Home Assistant is set to now. Read for each request, as it can change while Home Assistant runs."""
+    return request_language(hass.config.language, hass.config.country)
+
+
 async def _json(response: aiohttp.ClientResponse) -> Any:
     try:
         return await response.json(content_type=None)
@@ -90,16 +105,23 @@ def _error(status: int, body: Any) -> FamilyFiError:
     return FamilyFiError(text, status=status, code=code)
 
 
-async def _request(session: aiohttp.ClientSession, method: str, url: str, *, token: str | None = None, body: Any = None) -> Any:
-    _status, data, _etag = await _exchange(session, method, url, token=token, body=body)
+async def _request(session: aiohttp.ClientSession, method: str, url: str, *, language: str, body: Any = None) -> Any:
+    _status, data, _etag = await _exchange(session, method, url, language=language, body=body)
     return data
 
 
 async def _exchange(
-    session: aiohttp.ClientSession, method: str, url: str, *, token: str | None = None, body: Any = None, if_none_match: str | None = None
+    session: aiohttp.ClientSession,
+    method: str,
+    url: str,
+    *,
+    language: str,
+    token: str | None = None,
+    body: Any = None,
+    if_none_match: str | None = None,
 ) -> tuple[int, Any, str | None]:
     """One call: its status, its body and its `ETag`. A 304 to `if_none_match` has no body."""
-    headers = {"accept": "application/json"}
+    headers = {"accept": "application/json", "accept-language": language}
     if token:
         headers["authorization"] = f"Bearer {token}"
     if if_none_match:
@@ -116,17 +138,18 @@ async def _exchange(
         raise FamilyFiConnectionError(f"FamilyFi could not be reached: {err}") from err
 
 
-async def fetch_identity(session: aiohttp.ClientSession, url: str) -> dict[str, Any]:
+async def fetch_identity(session: aiohttp.ClientSession, url: str, language: str) -> dict[str, Any]:
     """The household's public identity (no session): its `instanceId` and `keyFingerprint`."""
-    return await _request(session, "GET", f"{url}/api/v1/connection/identity")
+    return await _request(session, "GET", f"{url}/api/v1/connection/identity", language=language)
 
 
-async def claim(session: aiohttp.ClientSession, url: str, code: PairingCode, device_name: str) -> dict[str, Any]:
+async def claim(session: aiohttp.ClientSession, url: str, code: PairingCode, device_name: str, language: str) -> dict[str, Any]:
     """Spend a pairing code: the answer holds the bearer, the refresh token and the device."""
     return await _request(
         session,
         "POST",
         f"{url}/api/v1/paired/invites/{code.invite_id}/claim",
+        language=language,
         body={"token": code.token, "deviceName": device_name, "appVersion": INTEGRATION_VERSION},
     )
 
@@ -145,15 +168,17 @@ class FamilyFiClient:
     """Signed-in calls to one household, its tokens kept in a Store of their own (by the household's
     `instanceId`, so a claim made while setting up is saved before the config entry exists)."""
 
-    def __init__(self, hass: HomeAssistant, session: aiohttp.ClientSession, instance_id: str, url: str) -> None:
+    def __init__(self, hass: HomeAssistant, session: aiohttp.ClientSession, instance_id: str, url: str, language: Callable[[], str]) -> None:
         self.url = url.rstrip("/")
         self._session = session
+        self._language = language
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"familyfi.{instance_id}", private=True, atomic_writes=True)
         self._tokens: dict[str, Any] | None = None
         self._lock = asyncio.Lock()
-        # Each read's last tagged answer, by path: sent back as If-None-Match, and returned again on a 304,
+        # Each read's last tagged answer, by path, with the language it was asked for in: sent back as
+        # If-None-Match while that language is still the one asked for, and returned again on a 304,
         # the same object. Never change an answer in place: a later 304 would hand back the change.
-        self._kept: dict[str, tuple[str, Any]] = {}
+        self._kept: dict[str, tuple[str, str, Any]] = {}
 
     async def async_save_claim(self, answer: dict[str, Any]) -> None:
         """Keep a claim's or a renewal's token pair."""
@@ -186,6 +211,7 @@ class FamilyFiClient:
                 self._session,
                 "POST",
                 f"{self.url}/api/v1/auth/refresh",
+                language=self._language(),
                 body={"refreshToken": tokens["refresh_token"], "appVersion": INTEGRATION_VERSION},
             )
             # Saved before the new bearer is used: the refresh token just spent stays good only
@@ -196,26 +222,36 @@ class FamilyFiClient:
     async def request(self, method: str, path: str, body: Any = None) -> Any:
         """A signed-in call, renewing once if FamilyFi says the bearer has lapsed. A read FamilyFi
         says is unchanged since its last answer (304) returns that answer, the same object."""
+        language = self._language()
         kept = self._kept.get(path) if method == "GET" else None
+        if kept and kept[0] != language:
+            kept = None
+        if_none_match = kept[1] if kept else None
         token = await self._bearer()
         try:
-            answer = await _exchange(self._session, method, f"{self.url}{path}", token=token, body=body, if_none_match=kept[0] if kept else None)
+            answer = await _exchange(self._session, method, f"{self.url}{path}", language=language, token=token, body=body, if_none_match=if_none_match)
         except FamilyFiAuthError as err:
             if err.status != 401:
                 raise
             answer = await _exchange(
-                self._session, method, f"{self.url}{path}", token=await self._bearer(refused=token), body=body, if_none_match=kept[0] if kept else None
+                self._session,
+                method,
+                f"{self.url}{path}",
+                language=language,
+                token=await self._bearer(refused=token),
+                body=body,
+                if_none_match=if_none_match,
             )
         status, data, etag = answer
         if status == 304 and kept:
-            return kept[1]
+            return kept[2]
         if method == "GET":
             if etag:
-                self._kept[path] = (etag, data)
+                self._kept[path] = (language, etag, data)
             else:
                 self._kept.pop(path, None)
         return data
 
     async def health(self) -> dict[str, Any]:
         """Health with the update check; needs no session."""
-        return await _request(self._session, "GET", f"{self.url}/api/v1/health")
+        return await _request(self._session, "GET", f"{self.url}/api/v1/health", language=self._language())
