@@ -14,10 +14,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 
+from custom_components.familyfi.api import request_language
 from custom_components.familyfi.const import DOMAIN, INTEGRATION_VERSION, SCAN_INTERVAL
 
 from conftest import DEVICE, INSTANCE, Household, card, group, setup
 
+# The unique id of Abby's Blocked switch.
+BLOCKED = f"{INSTANCE}_group_g-abby_blocked"
 Z_TIME = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
 
 
@@ -691,3 +694,68 @@ async def test_a_familyfi_newer_than_it_knows_asks_for_an_integration_update(has
     freezer.tick(timedelta(minutes=30))
     await refresh(hass, freezer)
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+
+
+@pytest.mark.parametrize(
+    ("language", "country", "header"),
+    [
+        ("de", "AT", "de-AT"),
+        # A region in the language wins.
+        ("de-CH", "DE", "de-CH"),
+        ("en-GB", "US", "en-GB"),
+        ("es-419", "MX", "es-419"),
+        # A script is not a region.
+        ("zh-Hans", "CN", "zh-Hans-CN"),
+        ("en", None, "en"),
+        ("de-CH", None, "de-CH"),
+        ("zh-Hans", None, "zh-Hans"),
+    ],
+)
+def test_the_language_asked_for(language: str, country: str | None, header: str) -> None:
+    assert request_language(language, country) == header
+
+
+async def test_every_request_asks_in_home_assistants_language(hass: HomeAssistant, entry, familyfi, hass_storage, aioclient_mock) -> None:
+    await hass.config.async_update(language="de", country="AT")
+    hass_storage[f"familyfi.{INSTANCE}"]["data"]["expires_at"] = "2000-01-01T00:00:00+00:00"
+    familyfi.answers[("POST", "/api/v1/auth/refresh")] = (
+        200,
+        {"token": "bearer-2", "refreshToken": "refresh-2", "session": {"expiresAt": "2099-01-01T00:00:00.000Z"}},
+    )
+    await setup(hass, entry)
+    await hass.services.async_call("switch", "turn_on", {"entity_id": er.async_get(hass).async_get_entity_id("switch", DOMAIN, BLOCKED)}, blocking=True)
+    await hass.config_entries.async_remove(entry.entry_id)
+    paths = {url.path for _, url, _, _ in aioclient_mock.mock_calls}
+    assert {"/api/v1/auth/refresh", "/api/v1/groups", "/api/v1/health", f"/api/v1/paired/devices/{DEVICE}"} <= paths
+    assert {headers["accept-language"] for _, _, _, headers in aioclient_mock.mock_calls} == {"de-AT"}
+
+
+async def test_a_changed_language_reads_everything_again(hass: HomeAssistant, entry, familyfi, household: Household, aioclient_mock, freezer) -> None:
+    household.groups[0] = group("g-abby", "Abby", status=card("blocked", line="Until you unblock"))
+    household.german = {"Until you unblock": "Bis du es freigibst"}
+    await setup(hass, entry)
+    assert hass.states.get("sensor.abby_status").attributes["status_line"] == "Until you unblock"
+
+    await hass.config.async_update(language="de")
+    aioclient_mock.mock_calls.clear()
+    await refresh(hass, freezer)
+    assert aioclient_mock.mock_calls
+    # An answer kept in English is never offered for a German one.
+    assert not [url.path for _, url, _, headers in aioclient_mock.mock_calls if "if-none-match" in headers]
+    assert hass.states.get("sensor.abby_status").attributes["status_line"] == "Bis du es freigibst"
+
+    # From then on German is the kept one.
+    household.reads.clear()
+    await refresh(hass, freezer)
+    assert ("/api/v1/groups", 304) in household.reads
+    assert hass.states.get("sensor.abby_status").attributes["status_line"] == "Bis du es freigibst"
+
+
+async def test_a_familyfi_that_answers_in_english_only_still_works_in_german(hass: HomeAssistant, entry, familyfi, household: Household, freezer) -> None:
+    household.groups[0] = group("g-abby", "Abby", status=card("blocked", line="Until you unblock"))
+    await setup(hass, entry)
+    await hass.config.async_update(language="de")
+    await refresh(hass, freezer)
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("switch.abby_blocked").state == "on"
+    assert hass.states.get("sensor.abby_status").attributes["status_line"] == "Until you unblock"

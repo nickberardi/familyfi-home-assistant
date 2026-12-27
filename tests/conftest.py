@@ -88,6 +88,8 @@ class Household:
         self.api_version = "2.2.0"
         # Every read, as (path, status): a 304 when its If-None-Match named the body's tag.
         self.reads: list[tuple[str, int]] = []
+        # FamilyFi's own text in German, by its English: what a request asking for German is answered with.
+        self.german: dict[str, str] = {}
 
 
 @pytest.fixture
@@ -100,10 +102,19 @@ def familyfi(household: Household, aioclient_mock: AiohttpClientMocker) -> House
     """FamilyFi over HTTP: reads answer from `household`, writes are recorded and answered 200,
     and `household.answers[(method, path)] = (status, body)` changes one answer."""
 
+    def in_language(body: Any, sent: dict[str, str]) -> Any:
+        text = json.dumps(body, ensure_ascii=False)
+        if sent.get("accept-language", "").startswith("de"):
+            for english, german in household.german.items():
+                text = text.replace(english, german)
+        return json.loads(text)
+
     async def answer(method: str, url, data):
         method, path = method.upper(), url.path
+        sent = aioclient_mock.mock_calls[-1][3] or {}
         if (method, path) in household.answers:
             status, body = household.answers[(method, path)]
+            body = in_language(body, sent)
             household.answered.append((method, path, data))
             return AiohttpClientMockResponse(method, url, status=status, json=body)
         reads = {
@@ -127,9 +138,8 @@ def familyfi(household: Household, aioclient_mock: AiohttpClientMocker) -> House
             return AiohttpClientMockResponse(method, url, json={"device": device})
         if method == "GET" and path in reads:
             # Tagged as FamilyFi tags a read: a hash of its body, answered 304 when the request names it.
-            body = reads[path]()
+            body = in_language(reads[path](), sent)
             etag = f'W/"{hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:32]}"'
-            sent = aioclient_mock.mock_calls[-1][3] or {}
             if sent.get("if-none-match") == etag:
                 household.reads.append((path, 304))
                 return AiohttpClientMockResponse(method, url, status=304, headers={"etag": etag})

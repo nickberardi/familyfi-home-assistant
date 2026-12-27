@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 import logging
 
 from homeassistant.const import CONF_URL, Platform
@@ -11,7 +12,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .actions import async_setup_actions
-from .api import FamilyFiClient, FamilyFiError
+from .api import FamilyFiClient, FamilyFiError, home_language
 from .const import CONF_DEVICE_ID, CONF_INSTANCE_ID, DOMAIN
 from .entity import server_device
 from .coordinator import FamilyFiConfigEntry, FamilyFiCoordinator
@@ -28,7 +29,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 def _client(hass: HomeAssistant, entry: FamilyFiConfigEntry) -> FamilyFiClient:
-    return FamilyFiClient(hass, async_get_clientsession(hass), entry.data[CONF_INSTANCE_ID], entry.data[CONF_URL])
+    return FamilyFiClient(hass, async_get_clientsession(hass), entry.data[CONF_INSTANCE_ID], entry.data[CONF_URL], partial(home_language, hass))
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: FamilyFiConfigEntry) -> bool:

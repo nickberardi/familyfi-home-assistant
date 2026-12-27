@@ -70,7 +70,7 @@ Every unique id starts with the household's `instanceId`, so two households neve
 | The household as last read | The coordinator, in memory | Read every 30 seconds (`SCAN_INTERVAL`) and right after each write. Entities never read FamilyFi themselves. |
 | The bearer and refresh token | A private Home Assistant `Store` named by the household's `instanceId` (`FamilyFiClient`) | Not in the config entry. A renewal is saved before the new bearer is used, and one renewal runs at a time. |
 | The address, device id, `instanceId` and whether it was set up from the app (`from_app`) | The config entry's data | |
-| Each read's last tagged answer | `FamilyFiClient._kept`, in memory | Sent back as `If-None-Match`; a `304` returns the kept answer. |
+| Each read's last tagged answer, and the language it was asked for in | `FamilyFiClient._kept`, in memory | Sent back as `If-None-Match` while Home Assistant's language is still that one; a `304` returns the kept answer. |
 | Health and the installer | The coordinator, kept between refreshes | Health is read at the first refresh, every half hour, on the first refresh after a failed one and at every refresh while an install runs. The installer is read only while an update is offered, on its own half-hour clock, and at every refresh while an install runs. |
 | The app's database, settings and keys | `/data` in the app's container | Home Assistant backs it up with the app stopped (`backup: cold`). |
 

@@ -32,6 +32,18 @@ async def test_pairs_with_a_full_access_code(hass: HomeAssistant, familyfi: Hous
     assert hass_storage[f"familyfi.{INSTANCE}"]["data"]["refresh_token"] == "refresh-1"
 
 
+async def test_pairing_asks_in_home_assistants_language(hass: HomeAssistant, familyfi: Household, aioclient_mock) -> None:
+    await hass.config.async_update(language="de", country="AT")
+    familyfi.scope = "agent:readOnly"
+    await paste(hass, pairing_code())
+    # Who FamilyFi is, the code spent, and the pairing let go again.
+    assert [(method.upper(), headers["accept-language"]) for method, _, _, headers in aioclient_mock.mock_calls] == [
+        ("GET", "de-AT"),
+        ("POST", "de-AT"),
+        ("DELETE", "de-AT"),
+    ]
+
+
 async def test_refuses_what_is_not_a_home_assistant_code(hass: HomeAssistant, familyfi: Household) -> None:
     assert (await paste(hass, "not a code"))["errors"] == {"pairing_code": "invalid_code"}
     for other in ("app", "agent"):
