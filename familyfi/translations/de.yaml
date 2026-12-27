@@ -1,0 +1,4 @@
+network:
+  7001/tcp: Die Website von FamilyFi
+  7002/tcp: Der Port für den Fernzugriff auf FamilyFi, für einen Verbindungsweg, den du unter „Gerät koppeln“ › „Fernzugriff“ einrichtest
+  7003/tcp: Die FamilyFi-App und FamilyFi Me im WLAN zu Hause (lass hier 7003 stehen)
