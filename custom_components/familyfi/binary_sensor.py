@@ -78,7 +78,7 @@ def ask_attributes(coordinator: FamilyFiCoordinator, group: dict[str, Any], ask:
         "minutes": ask.get("minutes"),
         "from": asker or group["name"],
         "thing": group["name"] if asker else None,
-        "device": coordinator.data.asked_devices.get(mac, "one device") if mac else None,
+        "device": coordinator.data.asked_devices[mac] if mac else None,
         "asked_at": ask.get("at"),
         "expires_at": ask.get("expiresAt"),
     }

@@ -15,6 +15,7 @@ import pytest
 # The integration is imported as Home Assistant loads it: `custom_components.familyfi`, from the repository root.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from homeassistant.helpers import translation  # noqa: E402
 from pytest_homeassistant_custom_component.common import MockConfigEntry  # noqa: E402
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker, AiohttpClientMockResponse  # noqa: E402
 
@@ -178,3 +179,10 @@ def entry(hass, hass_storage) -> MockConfigEntry:
 async def setup(hass, entry) -> None:
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def shown(hass, err) -> str:
+    """An action's error as Home Assistant's screens show it, in its own language."""
+    texts = await translation.async_get_translations(hass, hass.config.language, "exceptions", {err.translation_domain})
+    text = texts[f"component.{err.translation_domain}.exceptions.{err.translation_key}.message"]
+    return text.format(**(err.translation_placeholders or {}))

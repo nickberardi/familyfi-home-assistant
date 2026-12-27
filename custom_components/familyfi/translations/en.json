@@ -61,6 +61,16 @@
       "cannot_connect": "Home Assistant can't reach FamilyFi for Home Assistant."
     }
   },
+  "common": {
+    "person": "Person",
+    "things": "Things",
+    "server": "FamilyFi server",
+    "unnamed_device": "Unnamed device",
+    "one_device": "one device",
+    "unreachable": "FamilyFi could not be reached: {error}",
+    "http_error": "FamilyFi answered HTTP {status}",
+    "no_sign_in": "No FamilyFi sign-in is saved."
+  },
   "entity": {
     "switch": {
       "blocked": {

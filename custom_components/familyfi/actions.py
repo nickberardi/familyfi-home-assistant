@@ -58,7 +58,7 @@ def _refusals(coordinator: FamilyFiCoordinator) -> Iterator[None]:
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="signed_out") from err
     except FamilyFiError as err:
         key = err.code if err.code in KNOWN_REFUSALS else "refused"
-        raise HomeAssistantError(translation_domain=DOMAIN, translation_key=key, translation_placeholders={"message": str(err)}) from err
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key=key, translation_placeholders={"message": coordinator.error_text(err)}) from err
 
 
 async def write(coordinator: FamilyFiCoordinator, method: str, path: str, body: dict[str, Any] | None) -> Any:

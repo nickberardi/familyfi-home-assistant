@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -75,6 +76,9 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=SCAN_INTERVAL, always_update=False)
         self.client = client
         self.server_device_id: str | None = None
+        # The words Home Assistant doesn't translate itself, from `common` in the translations, by key:
+        # read at the start of every refresh, so they are there before the first entity or error.
+        self.words: dict[str, str] = {}
         # FamilyFi's health and installer, read together and kept between refreshes (_health_due).
         self._health: dict[str, Any] | None = None
         self._installer: dict[str, Any] | None = None
@@ -83,7 +87,16 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
         self._installer_read: datetime | None = None
         self._failed = False
 
+    async def _read_words(self) -> dict[str, str]:
+        texts = await async_get_translations(self.hass, self.hass.config.language, "common", {DOMAIN})
+        return {key.rsplit(".", 1)[1]: text for key, text in texts.items()}
+
+    def error_text(self, err: FamilyFiError) -> str:
+        """An error in Home Assistant's language; FamilyFi's own words as it sent them."""
+        return self.words[err.word].format(**err.values) if err.word else str(err)
+
     async def _async_update_data(self) -> FamilyFiData:
+        self.words = await self._read_words()
         try:
             # Each group with its card as FamilyFi draws it (API 2.2.0; an older FamilyFi leaves it out).
             groups = (await self.client.request("GET", "/api/v1/groups?include=status"))["groups"]
@@ -98,10 +111,10 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
             health, installer = self._health or {}, self._installer
         except FamilyFiAuthError as err:
             self._failed = True
-            raise ConfigEntryAuthFailed(str(err)) from err
+            raise ConfigEntryAuthFailed(self.error_text(err)) from err
         except FamilyFiError as err:
             self._failed = True
-            raise UpdateFailed(str(err)) from err
+            raise UpdateFailed(self.error_text(err)) from err
         self._failed = False
         data = FamilyFiData(
             groups={group["id"]: group for group in groups},
@@ -117,8 +130,8 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
         return data
 
     async def _read_asked_devices(self, groups: list[dict[str, Any]]) -> dict[str, str]:
-        """The names of the devices that waiting asks are about, read only while one waits. A device
-        FamilyFi can't answer for is left out, and its ask still shows."""
+        """The names of the devices that waiting asks are about, read only while one waits. One
+        FamilyFi can't answer for is "one device", and its ask still shows."""
         names: dict[str, str] = {}
         for group in groups:
             ask = group.get("ask") or {}
@@ -131,8 +144,9 @@ class FamilyFiCoordinator(DataUpdateCoordinator[FamilyFiData]):
                 raise
             except FamilyFiError as err:
                 _LOGGER.debug("FamilyFi did not name the device an ask is about: %s", err)
+                names[mac] = self.words["one_device"]
                 continue
-            names[mac] = device.get("name") or device.get("hostname") or "Unnamed device"
+            names[mac] = device.get("name") or device.get("hostname") or self.words["unnamed_device"]
         return names
 
     def _installing(self) -> bool:
