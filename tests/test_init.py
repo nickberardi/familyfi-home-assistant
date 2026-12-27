@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir, translation
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 
 from custom_components.familyfi.api import request_language
 from custom_components.familyfi.const import DOMAIN, INTEGRATION_VERSION, SCAN_INTERVAL
@@ -763,51 +763,11 @@ async def test_a_familyfi_that_answers_in_english_only_still_works_in_german(has
     assert hass.states.get("sensor.abby_status").attributes["status_line"] == "Until you unblock"
 
 
-# A German translation, as `translations/de.json` holds one.
-GERMAN = {
-    "common": {
-        "person": "Person",
-        "things": "Gerätegruppe",
-        "server": "FamilyFi-Server",
-        "unnamed_device": "Gerät ohne Namen",
-        "one_device": "ein Gerät",
-        "unreachable": "FamilyFi war nicht erreichbar: {error}",
-        "http_error": "FamilyFi hat mit HTTP {status} geantwortet",
-        "no_sign_in": "Keine Anmeldung bei FamilyFi gespeichert.",
-    },
-    "entity": {"switch": {"blocked": {"name": "Blockiert"}}, "sensor": {"status": {"name": "Status"}}},
-    "exceptions": {"refused": {"message": "FamilyFi hat das nicht gemacht: {message}"}},
-}
-
-
-@pytest.fixture
-def german(translations_once):
-    """Home Assistant with the German translation above in place of the file."""
-    load = translation._load_translations_files_by_language
-    cache = translations_once.kwargs["return_value"]
-
-    def forget() -> None:
-        cache.loaded.get("de", set()).discard(DOMAIN)
-        for category in cache.cache.get("de", {}).values():
-            category.pop(DOMAIN, None)
-
-    def with_german(files):
-        loaded = load(files)
-        if DOMAIN in files.get("de", {}):
-            loaded["de"][DOMAIN] = GERMAN
-        return loaded
-
-    forget()
-    with patch.object(translation, "_load_translations_files_by_language", with_german):
-        yield
-    forget()
-
-
 def models(hass: HomeAssistant, entry) -> set[str]:
     return {device.model for device in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)}
 
 
-async def test_devices_are_named_by_kind_in_home_assistants_language(hass: HomeAssistant, entry, familyfi, german) -> None:
+async def test_devices_are_named_by_kind_in_home_assistants_language(hass: HomeAssistant, entry, familyfi) -> None:
     await setup(hass, entry)
     assert models(hass, entry) == {"FamilyFi server", "Person", "Things"}
     await hass.config.async_update(language="de")
@@ -820,9 +780,7 @@ async def test_devices_are_named_by_kind_in_home_assistants_language(hass: HomeA
     ("language", "unnamed", "unknown"),
     [("en", "Unnamed device", "one device"), ("de", "Gerät ohne Namen", "ein Gerät")],
 )
-async def test_an_ask_about_a_device_with_no_name(
-    hass: HomeAssistant, entry, familyfi, household: Household, freezer, german, language, unnamed, unknown
-) -> None:
+async def test_an_ask_about_a_device_with_no_name(hass: HomeAssistant, entry, familyfi, household: Household, freezer, language, unnamed, unknown) -> None:
     await hass.config.async_update(language=language)
     mac = "02:00:00:00:00:01"
     household.devices[mac] = {"mac": mac, "name": None, "hostname": None}
@@ -847,14 +805,14 @@ async def test_an_ask_about_a_device_with_no_name(
         ),
         (
             "de",
-            "FamilyFi hat das nicht gemacht: Das Gateway ist beschäftigt.",
-            "FamilyFi hat das nicht gemacht: FamilyFi hat mit HTTP 500 geantwortet",
-            "FamilyFi hat das nicht gemacht: FamilyFi war nicht erreichbar: No route",
+            "FamilyFi hat das nicht ausgeführt: Das Gateway ist beschäftigt.",
+            "FamilyFi hat das nicht ausgeführt: FamilyFi hat mit HTTP 500 geantwortet",
+            "FamilyFi hat das nicht ausgeführt: FamilyFi war nicht erreichbar: No route",
         ),
     ],
 )
 async def test_a_refused_action_reads_in_home_assistants_language(
-    hass: HomeAssistant, entry, familyfi, household: Household, german, language, refused, answered, unreachable
+    hass: HomeAssistant, entry, familyfi, household: Household, language, refused, answered, unreachable
 ) -> None:
     await hass.config.async_update(language=language)
     household.german = {"The gateway is busy.": "Das Gateway ist beschäftigt."}
@@ -876,14 +834,14 @@ async def test_a_refused_action_reads_in_home_assistants_language(
 
 
 @pytest.mark.parametrize(("language", "reason"), [("en", "FamilyFi answered HTTP 503"), ("de", "FamilyFi hat mit HTTP 503 geantwortet")])
-async def test_why_familyfi_did_not_start_reads_in_home_assistants_language(hass: HomeAssistant, entry, familyfi, german, language, reason) -> None:
+async def test_why_familyfi_did_not_start_reads_in_home_assistants_language(hass: HomeAssistant, entry, familyfi, language, reason) -> None:
     await hass.config.async_update(language=language)
     familyfi.answers[("GET", "/api/v1/groups")] = (503, {})
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.reason == reason
 
 
-async def test_a_changed_language_keeps_every_entity_id(hass: HomeAssistant, entry, familyfi, household: Household, german) -> None:
+async def test_a_changed_language_keeps_every_entity_id(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
     household.groups[1] = group("g-tv", "TV", kind="things", status=card(internet=False, rules=[{"id": "r-social", "name": "Social", "blocking": True}]))
     await setup(hass, entry)
     registry = er.async_get(hass)
