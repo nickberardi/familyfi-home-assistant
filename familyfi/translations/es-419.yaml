@@ -1,0 +1,4 @@
+network:
+  7001/tcp: El sitio web de FamilyFi
+  7002/tcp: El puerto de acceso remoto de FamilyFi, para una ruta que configures en “Vincular dispositivo” › “Acceso remoto”
+  7003/tcp: La app FamilyFi y FamilyFi Me en el Wi-Fi de casa (deja aquí 7003)

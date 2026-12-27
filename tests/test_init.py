@@ -734,7 +734,7 @@ async def test_every_request_asks_in_home_assistants_language(hass: HomeAssistan
 
 async def test_a_changed_language_reads_everything_again(hass: HomeAssistant, entry, familyfi, household: Household, aioclient_mock, freezer) -> None:
     household.groups[0] = group("g-abby", "Abby", status=card("blocked", line="Until you unblock"))
-    household.german = {"Until you unblock": "Bis du es freigibst"}
+    household.translated = {"de": {"Until you unblock": "Bis du es freigibst"}}
     await setup(hass, entry)
     assert hass.states.get("sensor.abby_status").attributes["status_line"] == "Until you unblock"
 
@@ -767,18 +767,33 @@ def models(hass: HomeAssistant, entry) -> set[str]:
     return {device.model for device in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)}
 
 
-async def test_devices_are_named_by_kind_in_home_assistants_language(hass: HomeAssistant, entry, familyfi) -> None:
+@pytest.mark.parametrize(
+    ("language", "named"),
+    [
+        ("de", {"FamilyFi-Server", "Person", "Gerätegruppe"}),
+        ("es", {"Servidor de FamilyFi", "Persona", "Grupo de aparatos"}),
+        ("fr", {"Serveur FamilyFi", "Personne", "Groupe d’appareils"}),
+        ("it", {"Server FamilyFi", "Persona", "Gruppo di dispositivi"}),
+    ],
+)
+async def test_devices_are_named_by_kind_in_home_assistants_language(hass: HomeAssistant, entry, familyfi, language, named) -> None:
     await setup(hass, entry)
     assert models(hass, entry) == {"FamilyFi server", "Person", "Things"}
-    await hass.config.async_update(language="de")
+    await hass.config.async_update(language=language)
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    assert models(hass, entry) == {"FamilyFi-Server", "Person", "Gerätegruppe"}
+    assert models(hass, entry) == named
 
 
 @pytest.mark.parametrize(
     ("language", "unnamed", "unknown"),
-    [("en", "Unnamed device", "one device"), ("de", "Gerät ohne Namen", "ein Gerät")],
+    [
+        ("en", "Unnamed device", "one device"),
+        ("de", "Gerät ohne Namen", "ein Gerät"),
+        ("es", "Dispositivo sin nombre", "un dispositivo"),
+        ("fr", "Appareil sans nom", "un appareil"),
+        ("it", "Dispositivo senza nome", "un dispositivo"),
+    ],
 )
 async def test_an_ask_about_a_device_with_no_name(hass: HomeAssistant, entry, familyfi, household: Household, freezer, language, unnamed, unknown) -> None:
     await hass.config.async_update(language=language)
@@ -809,13 +824,32 @@ async def test_an_ask_about_a_device_with_no_name(hass: HomeAssistant, entry, fa
             "FamilyFi hat das nicht ausgeführt: FamilyFi hat mit HTTP 500 geantwortet",
             "FamilyFi hat das nicht ausgeführt: FamilyFi war nicht erreichbar: No route",
         ),
+        (
+            "es",
+            "FamilyFi no lo hizo: El gateway está ocupado.",
+            "FamilyFi no lo hizo: FamilyFi respondió HTTP 500",
+            "FamilyFi no lo hizo: No se pudo conectar con FamilyFi: No route",
+        ),
+        (
+            "fr",
+            "FamilyFi ne l’a pas fait\u00a0: La passerelle est occupée.",
+            "FamilyFi ne l’a pas fait\u00a0: FamilyFi a répondu HTTP 500",
+            "FamilyFi ne l’a pas fait\u00a0: Impossible de joindre FamilyFi\u00a0: No route",
+        ),
+        (
+            "it",
+            "FamilyFi non l’ha fatto: Il gateway è occupato.",
+            "FamilyFi non l’ha fatto: FamilyFi ha risposto HTTP 500",
+            "FamilyFi non l’ha fatto: FamilyFi non risponde: No route",
+        ),
     ],
 )
 async def test_a_refused_action_reads_in_home_assistants_language(
     hass: HomeAssistant, entry, familyfi, household: Household, language, refused, answered, unreachable
 ) -> None:
     await hass.config.async_update(language=language)
-    household.german = {"The gateway is busy.": "Das Gateway ist beschäftigt."}
+    busy = {"de": "Das Gateway ist beschäftigt.", "es": "El gateway está ocupado.", "fr": "La passerelle est occupée.", "it": "Il gateway è occupato."}
+    household.translated = {spoken: {"The gateway is busy.": text} for spoken, text in busy.items()}
     await setup(hass, entry)
     switch = {"entity_id": er.async_get(hass).async_get_entity_id("switch", DOMAIN, BLOCKED)}
 
@@ -833,7 +867,16 @@ async def test_a_refused_action_reads_in_home_assistants_language(
         assert await error() == unreachable
 
 
-@pytest.mark.parametrize(("language", "reason"), [("en", "FamilyFi answered HTTP 503"), ("de", "FamilyFi hat mit HTTP 503 geantwortet")])
+@pytest.mark.parametrize(
+    ("language", "reason"),
+    [
+        ("en", "FamilyFi answered HTTP 503"),
+        ("de", "FamilyFi hat mit HTTP 503 geantwortet"),
+        ("es", "FamilyFi respondió HTTP 503"),
+        ("fr", "FamilyFi a répondu HTTP 503"),
+        ("it", "FamilyFi ha risposto HTTP 503"),
+    ],
+)
 async def test_why_familyfi_did_not_start_reads_in_home_assistants_language(hass: HomeAssistant, entry, familyfi, language, reason) -> None:
     await hass.config.async_update(language=language)
     familyfi.answers[("GET", "/api/v1/groups")] = (503, {})
@@ -841,16 +884,17 @@ async def test_why_familyfi_did_not_start_reads_in_home_assistants_language(hass
     assert entry.reason == reason
 
 
-async def test_a_changed_language_keeps_every_entity_id(hass: HomeAssistant, entry, familyfi, household: Household) -> None:
+@pytest.mark.parametrize(("language", "name"), [("de", "Abby Blockiert"), ("es", "Abby Bloqueo"), ("fr", "Abby Blocage"), ("it", "Abby Blocco")])
+async def test_a_changed_language_keeps_every_entity_id(hass: HomeAssistant, entry, familyfi, household: Household, language, name) -> None:
     household.groups[1] = group("g-tv", "TV", kind="things", status=card(internet=False, rules=[{"id": "r-social", "name": "Social", "blocking": True}]))
     await setup(hass, entry)
     registry = er.async_get(hass)
     before = {registered.entity_id: registered.unique_id for registered in er.async_entries_for_config_entry(registry, entry.entry_id)}
     assert "switch.abby_blocked" in before
 
-    await hass.config.async_update(language="de")
+    await hass.config.async_update(language=language)
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
-    # The name on the screen is German; the id an automation holds is the one it always had.
-    assert hass.states.get("switch.abby_blocked").attributes["friendly_name"] == "Abby Blockiert"
+    # The name on the screen is translated; the id an automation holds is the one it always had.
+    assert hass.states.get("switch.abby_blocked").attributes["friendly_name"] == name
     assert {registered.entity_id: registered.unique_id for registered in er.async_entries_for_config_entry(registry, entry.entry_id)} == before

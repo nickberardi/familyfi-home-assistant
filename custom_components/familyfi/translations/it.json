@@ -1,0 +1,309 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Connetti FamilyFi",
+        "description": "In FamilyFi, apri “Abbina dispositivo”. Nel menu accanto a “Abbina un dispositivo”, scegli “Connetti Home Assistant” e incolla qui il codice di abbinamento. Home Assistant deve essere nella rete di casa.",
+        "data": {
+          "pairing_code": "Codice di abbinamento"
+        },
+        "data_description": {
+          "pairing_code": "Il codice di “Connetti Home Assistant”. È monouso e scade dopo 15 minuti."
+        }
+      },
+      "hassio_confirm": {
+        "title": "Connetti FamilyFi per Home Assistant",
+        "description": "Home Assistant ha trovato questa casa in FamilyFi per Home Assistant: {name}. Connettila per controllare FamilyFi da Home Assistant."
+      },
+      "reauth_confirm": {
+        "title": "Connetti di nuovo FamilyFi",
+        "description": "Home Assistant non è più connesso a FamilyFi. Forse è stato dissociato in “Abbina dispositivo” o non è stato usato per 90 giorni. Anche un backup può aver riportato un accesso precedente. In “Abbina dispositivo”, scegli “Connetti Home Assistant” e incolla qui il nuovo codice.",
+        "data": {
+          "pairing_code": "Codice di abbinamento"
+        }
+      },
+      "reconfigure": {
+        "title": "Indirizzo di FamilyFi",
+        "description": "L’indirizzo a cui Home Assistant raggiunge FamilyFi nella rete di casa.",
+        "data": {
+          "url": "Indirizzo"
+        },
+        "data_description": {
+          "url": "Per esempio http://192.168.1.10:7001"
+        }
+      },
+      "hassio_code": {
+        "title": "Connetti FamilyFi per Home Assistant",
+        "description": "FamilyFi per Home Assistant non ha ancora un admin, o il suo codice è stato rifiutato. In “Impostazioni” › “Applicazioni”, apri FamilyFi e scegli “Apri interfaccia utente Web”. Crea il tuo account di admin o accedi. In “Abbina dispositivo”, scegli “Connetti Home Assistant” e incolla qui il codice di abbinamento.",
+        "data": {
+          "pairing_code": "Codice di abbinamento"
+        }
+      },
+      "reauth_app": {
+        "title": "Connetti di nuovo FamilyFi",
+        "description": "Home Assistant non è più connesso a questa casa in FamilyFi per Home Assistant: {name}. Forse un backup ha riportato un accesso precedente. Scegli “Invia” per connetterlo di nuovo come prima."
+      }
+    },
+    "error": {
+      "invalid_code": "Questo non è un codice di abbinamento di FamilyFi. Copia tutto il codice di “Connetti Home Assistant”.",
+      "not_home_assistant_code": "Questo codice non è per Home Assistant. In FamilyFi, scegli “Connetti Home Assistant” in “Abbina dispositivo”.",
+      "other_household": "Questo codice è di un altro FamilyFi.",
+      "code_refused": "FamilyFi non ha accettato questo codice. È già stato usato o è scaduto. Creane uno nuovo con “Connetti Home Assistant”.",
+      "home_assistant_remote": "FamilyFi connette Home Assistant solo nella rete di casa, non tramite l’accesso remoto.",
+      "cannot_connect": "Home Assistant non raggiunge FamilyFi a questo indirizzo."
+    },
+    "abort": {
+      "already_configured": "Questo FamilyFi è già configurato.",
+      "reauth_successful": "FamilyFi è di nuovo connesso.",
+      "reconfigure_successful": "L’indirizzo di FamilyFi è salvato.",
+      "other_household": "Questo è un altro FamilyFi.",
+      "cannot_connect": "Home Assistant non raggiunge FamilyFi per Home Assistant."
+    }
+  },
+  "common": {
+    "person": "Persona",
+    "things": "Gruppo di dispositivi",
+    "server": "Server FamilyFi",
+    "unnamed_device": "Dispositivo senza nome",
+    "one_device": "un dispositivo",
+    "unreachable": "FamilyFi non risponde: {error}",
+    "http_error": "FamilyFi ha risposto HTTP {status}",
+    "no_sign_in": "Non è salvato nessun accesso a FamilyFi."
+  },
+  "entity": {
+    "switch": {
+      "blocked": {
+        "name": "Blocco"
+      },
+      "rule": {
+        "name": "{name}"
+      },
+      "rule_dns": {
+        "name": "Protezione DNS"
+      },
+      "rule_countries": {
+        "name": "Blocco dei Paesi"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Stato",
+        "state": {
+          "blocked": "Blocco attivo",
+          "unblocked": "Blocco tolto",
+          "limited": "Con limiti",
+          "online": "Online"
+        }
+      },
+      "checkup_notes": {
+        "name": "Note del check-up"
+      }
+    },
+    "binary_sensor": {
+      "ask_waiting": {
+        "name": "Richiesta in attesa"
+      },
+      "internet_blocked": {
+        "name": "Internet bloccato"
+      },
+      "rule_blocked": {
+        "name": "{name}: blocco"
+      }
+    },
+    "event": {
+      "ask": {
+        "name": "Richiesta",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "asked": "Ha chiesto più tempo"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "check_now": {
+        "name": "Avvia il check-up"
+      }
+    },
+    "update": {
+      "firmware": {
+        "name": "FamilyFi"
+      }
+    }
+  },
+  "issues": {
+    "checkup_problem": {
+      "title": "{title}",
+      "description": "Il check-up di FamilyFi ha trovato questo nella tua rete. Apri il check-up in FamilyFi per vedere perché è importante e come risolvere: {url}\n\nQuesto messaggio scompare da solo quando FamilyFi non trova più il problema."
+    },
+    "update_familyfi": {
+      "title": "Aggiorna FamilyFi",
+      "description": "Questo FamilyFi ha la versione {version}. A Home Assistant serve la versione {needed} o una più recente per mostrare ogni gruppo come FamilyFi e per rispondere alle richieste. Aggiorna FamilyFi all’ultima versione."
+    },
+    "update_integration": {
+      "title": "Aggiorna l’integrazione FamilyFi",
+      "description": "Questo FamilyFi ha la versione {version}, più recente di quelle che questa integrazione conosce. Alcuni interruttori e azioni potrebbero non funzionare finché non aggiorni l’integrazione FamilyFi."
+    }
+  },
+  "exceptions": {
+    "signed_out": {
+      "message": "FamilyFi ha disconnesso Home Assistant. Connettilo di nuovo da “Riparazioni” o dall’integrazione FamilyFi."
+    },
+    "refused": {
+      "message": "FamilyFi non l’ha fatto: {message}"
+    },
+    "home_assistant_scope": {
+      "message": "FamilyFi non lo lascia fare a Home Assistant. Fallo in FamilyFi."
+    },
+    "home_assistant_remote": {
+      "message": "FamilyFi risponde a Home Assistant solo nella rete di casa."
+    },
+    "administrator_required": {
+      "message": "Per farlo serve un admin di FamilyFi."
+    },
+    "ask_closed": {
+      "message": "Questa richiesta ha già una risposta o si è chiusa."
+    },
+    "still_blocked": {
+      "message": "Anche un’altra regola blocca questo gruppo. Usa “Sblocca”."
+    },
+    "not_in_window": {
+      "message": "Ora questa regola non blocca questo gruppo."
+    },
+    "not_paused": {
+      "message": "Questo gruppo non è in pausa."
+    },
+    "not_blocked": {
+      "message": "Ora niente blocca questo gruppo."
+    },
+    "not_unblocked": {
+      "message": "Nessun blocco è stato tolto per questo gruppo."
+    },
+    "indefinite": {
+      "message": "Una pausa senza orario di fine non si può prolungare."
+    },
+    "demo_locked": {
+      "message": "La demo di FamilyFi non lo consente."
+    },
+    "updater_not_configured": {
+      "message": "Lo strumento di aggiornamento di FamilyFi non è configurato, quindi FamilyFi non può installare gli aggiornamenti da solo."
+    },
+    "no_update_available": {
+      "message": "Nessun aggiornamento per FamilyFi."
+    },
+    "update_in_progress": {
+      "message": "FamilyFi sta già installando un aggiornamento."
+    },
+    "no_waiting_ask": {
+      "message": "Nessuna richiesta per {group} è in attesa di una risposta."
+    },
+    "answer_needs_time": {
+      "message": "Indica per quanto tempo, con una durata o un orario di fine."
+    },
+    "duration_or_until": {
+      "message": "Indica una durata o un orario di fine, non entrambi."
+    },
+    "not_a_rule": {
+      "message": "Scegli l’interruttore di una regola di FamilyFi."
+    },
+    "not_a_group": {
+      "message": "{entity} non è l’interruttore “Blocco” di un gruppo."
+    },
+    "nothing_to_unblock": {
+      "message": "La scheda per {group} ora non mostra “Sblocca”, quindi non c’è niente a cui dire di sì. Rispondi in FamilyFi."
+    }
+  },
+  "services": {
+    "pause": {
+      "name": "Metti in pausa",
+      "description": "Mette in pausa un gruppo: niente internet per un po’ o finché qualcuno non riprende.",
+      "fields": {
+        "duration": {
+          "name": "Per",
+          "description": "Per quanto tempo. Lascia vuoti entrambi i campi per una pausa che dura finché qualcuno non riprende."
+        },
+        "until": {
+          "name": "Fino a",
+          "description": "Quando finisce."
+        }
+      }
+    },
+    "extend": {
+      "name": "Più tempo",
+      "description": "Prolunga la pausa di un gruppo quando ha un orario di fine.",
+      "fields": {
+        "minutes": {
+          "name": "Minuti",
+          "description": "Quanti minuti aggiungere."
+        }
+      }
+    },
+    "resume": {
+      "name": "Riprendi",
+      "description": "Toglie subito la pausa di un gruppo."
+    },
+    "unblock": {
+      "name": "Sblocca",
+      "description": "Toglie il blocco attivo ora per un gruppo, come “Sblocca” sulla sua scheda.",
+      "fields": {
+        "duration": {
+          "name": "Per",
+          "description": "Per quanto tempo."
+        },
+        "until": {
+          "name": "Fino a",
+          "description": "Quando finisce."
+        }
+      }
+    },
+    "allow_rule": {
+      "name": "Sospendi una regola",
+      "description": "Sospende una regola per un gruppo, con una durata o un orario di fine.",
+      "fields": {
+        "rule": {
+          "name": "Regola",
+          "description": "L’interruttore della regola."
+        },
+        "duration": {
+          "name": "Per",
+          "description": "Per quanto tempo."
+        },
+        "until": {
+          "name": "Fino a",
+          "description": "Quando finisce."
+        }
+      }
+    },
+    "answer_ask": {
+      "name": "Rispondi di sì a una richiesta",
+      "description": "Risponde di sì alla richiesta dei tuoi figli in attesa per questo gruppo, come faresti in FamilyFi. Se riguarda un solo dispositivo, quel dispositivo viene sbloccato e il tempo indicato non conta.",
+      "fields": {
+        "duration": {
+          "name": "Per",
+          "description": "Per quanto tempo. Lascia vuoto per dare il tempo richiesto."
+        },
+        "until": {
+          "name": "Fino a",
+          "description": "Quando finisce."
+        },
+        "ask_id": {
+          "name": "Richiesta",
+          "description": "Solo questa richiesta, per esempio quella di una notifica. Lascia vuoto per quella in attesa adesso."
+        }
+      }
+    },
+    "decline_ask": {
+      "name": "Rispondi “Non ora”",
+      "description": "Risponde “Non ora” alla richiesta dei tuoi figli in attesa per questo gruppo.",
+      "fields": {
+        "ask_id": {
+          "name": "Richiesta",
+          "description": "Solo questa richiesta, per esempio quella di una notifica. Lascia vuoto per quella in attesa adesso."
+        }
+      }
+    }
+  }
+}

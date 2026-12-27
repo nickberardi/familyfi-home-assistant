@@ -92,9 +92,20 @@ def test_a_translation_is_whole(language: str) -> None:
     assert not found, "\n".join(found)
 
 
-def test_german_is_checked() -> None:
+def test_every_language_is_checked() -> None:
     """The check above runs for no language at all if the files move."""
-    assert "de" in languages()
+    assert languages() == ["de", "es", "es-419", "fr", "it"]
+
+
+def test_latin_american_spanish_is_the_spanish() -> None:
+    """Home Assistant offers it as a language of its own and shows English, not Spanish, where it has no file."""
+    assert texts("es-419") == texts("es")
+
+
+def test_french_keeps_its_signs_on_the_line() -> None:
+    """French puts a space that never breaks before ; ! ? and :, and inside « »."""
+    loose = {key: text for key, text in texts("fr").items() if re.search(r"(?<!\u202f)[;!?]|(?<!\u00a0):(?!\d|//)|«(?!\u00a0)|(?<!\u00a0)»", text)}
+    assert not loose
 
 
 ENGLISH = {"app.a": "Hello {name}", "app.b": "Bye"}

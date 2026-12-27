@@ -89,8 +89,8 @@ class Household:
         self.api_version = "2.2.0"
         # Every read, as (path, status): a 304 when its If-None-Match named the body's tag.
         self.reads: list[tuple[str, int]] = []
-        # FamilyFi's own text in German, by its English: what a request asking for German is answered with.
-        self.german: dict[str, str] = {}
+        # FamilyFi's own text by language and then by its English: what a request asking for that language is answered with.
+        self.translated: dict[str, dict[str, str]] = {}
 
 
 @pytest.fixture
@@ -105,9 +105,8 @@ def familyfi(household: Household, aioclient_mock: AiohttpClientMocker) -> House
 
     def in_language(body: Any, sent: dict[str, str]) -> Any:
         text = json.dumps(body, ensure_ascii=False)
-        if sent.get("accept-language", "").startswith("de"):
-            for english, german in household.german.items():
-                text = text.replace(english, german)
+        for english, translated in household.translated.get(sent.get("accept-language", "")[:2], {}).items():
+            text = text.replace(english, translated)
         return json.loads(text)
 
     async def answer(method: str, url, data):

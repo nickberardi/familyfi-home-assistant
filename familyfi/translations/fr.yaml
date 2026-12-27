@@ -1,0 +1,4 @@
+network:
+  7001/tcp: Le site web de FamilyFi
+  7002/tcp: Le port d’accès à distance de FamilyFi, pour un chemin que tu configures sous « Associer un appareil » › « Accès à distance »
+  7003/tcp: L’app FamilyFi et FamilyFi Me sur le Wi-Fi de la maison (garde 7003 ici)
