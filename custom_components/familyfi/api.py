@@ -33,12 +33,20 @@ TIMEOUT = aiohttp.ClientTimeout(total=20)
 
 
 class FamilyFiError(Exception):
-    """FamilyFi refused a request or could not be reached."""
+    """FamilyFi refused a request or could not be reached.
 
-    def __init__(self, message: str, *, status: int | None = None, code: str | None = None) -> None:
+    The message is FamilyFi's own words, or this integration's in English. Then `word` is their key in the
+    translations' `common` and `values` what they are filled with, for `FamilyFiCoordinator.error_text`.
+    """
+
+    def __init__(
+        self, message: str, *, status: int | None = None, code: str | None = None, word: str | None = None, values: dict[str, str] | None = None
+    ) -> None:
         super().__init__(message)
         self.status = status
         self.code = code
+        self.word = word
+        self.values = values or {}
 
 
 class FamilyFiConnectionError(FamilyFiError):
@@ -99,10 +107,10 @@ def _error(status: int, body: Any) -> FamilyFiError:
     error = body.get("error") if isinstance(body, dict) else None
     code = error.get("code") if isinstance(error, dict) else None
     message = error.get("message") if isinstance(error, dict) else None
-    text = message or f"FamilyFi answered HTTP {status}"
-    if status == 401 or code in {"invalid_refresh", "refresh_reused", "unauthenticated"}:
-        return FamilyFiAuthError(text, status=status, code=code)
-    return FamilyFiError(text, status=status, code=code)
+    kind = FamilyFiAuthError if status == 401 or code in {"invalid_refresh", "refresh_reused", "unauthenticated"} else FamilyFiError
+    if message:
+        return kind(message, status=status, code=code)
+    return kind(f"FamilyFi answered HTTP {status}", status=status, code=code, word="http_error", values={"status": str(status)})
 
 
 async def _request(session: aiohttp.ClientSession, method: str, url: str, *, language: str, body: Any = None) -> Any:
@@ -135,7 +143,7 @@ async def _exchange(
                 raise _error(response.status, data)
             return response.status, data, response.headers.get("etag")
     except (aiohttp.ClientError, TimeoutError) as err:
-        raise FamilyFiConnectionError(f"FamilyFi could not be reached: {err}") from err
+        raise FamilyFiConnectionError(f"FamilyFi could not be reached: {err}", word="unreachable", values={"error": str(err)}) from err
 
 
 async def fetch_identity(session: aiohttp.ClientSession, url: str, language: str) -> dict[str, Any]:
@@ -197,7 +205,7 @@ class FamilyFiClient:
         if self._tokens is None:
             self._tokens = await self._store.async_load()
         if not self._tokens:
-            raise FamilyFiAuthError("No FamilyFi sign-in is saved.")
+            raise FamilyFiAuthError("No FamilyFi sign-in is saved.", word="no_sign_in")
         return self._tokens
 
     async def _bearer(self, *, refused: str | None = None) -> str:
