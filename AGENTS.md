@@ -70,6 +70,7 @@ damage here comes first; the Rules below hold the rest, including which releases
 python3.14 -m venv .venv && .venv/bin/pip install -r tests/requirements.txt
 .venv/bin/ruff check && .venv/bin/ruff format --check
 .venv/bin/python -m pytest -c tests/pytest.ini tests
+node --test tests/locked-files.test.mjs # the locked-files check
 ```
 
 CI also runs hassfest, the Marketplace's checks and the app linter. Behaviour changes come with
