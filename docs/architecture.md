@@ -44,7 +44,7 @@ flowchart LR
 | `familyfi/config.yaml` | The app as Home Assistant reads it: version, ports, backup mode |
 | `familyfi/Dockerfile`, `familyfi/run.sh` | The image, and its start: PostgreSQL, then FamilyFi's own entrypoint, then PostgreSQL stopped after FamilyFi |
 | `repository.yaml` | Lists the app in Home Assistant. Written by the `App` workflow. |
-| `.github/workflows` | `ci.yml` (Check), `app.yml` (the app's image and version pull request), `release.yml` (the integration's release), `dependabot-auto-merge.yml` |
+| `.github/workflows` | `ci.yml` (Check), `app.yml` (the app's image and version pull request), `release.yml` (the integration's release), `locked-files.yml` (holds changes to the agent rules and checks for the operator), `dependabot-auto-merge.yml` |
 | `tests` | pytest with Home Assistant's test harness |
 
 ## Data model

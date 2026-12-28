@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|mcp__.*merge_pull_request|mcp__.*auto_merge",
+        "matcher": "Bash|mcp__.*merge_pull_request|mcp__.*auto_merge|mcp__.*(label|issue|pull_request)",
         "hooks": [
           {
             "type": "command",
