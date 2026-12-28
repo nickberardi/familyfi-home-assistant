@@ -63,6 +63,8 @@ def run_guard(tool: str, command: str) -> int:
         "for n in 1 2; do gh pr merge $n --auto; done",
         "until gh pr merge 3; do sleep 5; done",
         "bash -lc 'gh pr merge 3'",
+        "gh pr edit 3 --add-label rules_approved",
+        "gh api repos/nickberardi/familyfi-home-assistant/issues/3/labels -f 'labels[]=rules_approved'",
     ],
 )
 def test_guard_blocks(command: str) -> None:
@@ -78,6 +80,7 @@ def test_guard_blocks(command: str) -> None:
         "git status\ngit push -u origin claude/x",
         "git push origin --tags",
         "git commit -F - <<'EOF'\nguard: git push origin main\nEOF",
+        "gh pr edit 3 --add-label bug",
     ],
 )
 def test_guard_allows(command: str) -> None:
@@ -98,3 +101,11 @@ def test_guard_blocks_a_github_merge_tool_and_runs_from_both_tools() -> None:
     for settings in (ROOT / ".claude/settings.json", ROOT / ".codex/hooks.json"):
         assert "scripts/agent-guard.py" in settings.read_text()
         assert "auto_merge" in settings.read_text()
+
+
+def test_locked_files_check_runs_from_main() -> None:
+    """The check that holds the agent rules must not be one a pull request can edit for itself."""
+    workflow = (ROOT / ".github/workflows/locked-files.yml").read_text()
+    assert "\n  pull_request_target:\n" in workflow
+    assert "ref:" not in workflow
+    assert (ROOT / ".github/locked-files.mjs").exists()

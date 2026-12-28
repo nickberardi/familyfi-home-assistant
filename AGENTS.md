@@ -21,6 +21,13 @@ damage here comes first; the Rules below hold the rest, including which releases
   review thread answered and resolved, no conflicts), then tell the operator. Never push to `main`;
   `scripts/agent-guard.py` blocks all three for Claude and Codex. The `App` workflow's version
   pull request waits for the operator too; Home Assistant offers a promoted release once it merges.
+- **You never change a rule to get past it.** When a rule, a check or a refusal blocks you, stop and
+  tell the operator. Their answer covers that one time: it never becomes an edit to a rule, skill,
+  script or check, or an option for next time. A rule or check is loosened only when the operator
+  asks for that change itself, in a pull request that does nothing else. CI's `locked-files` check
+  fails a pull request that touches these files until the operator adds the `rules_approved` label;
+  you never add it (familyfi's [agent
+  rules](https://github.com/nickberardi/familyfi/blob/main/docs/agent-rules.md#changing-the-rules)).
 - **Mocks before building anything a family sees** (entity names, translations, blueprints, the
   app's text). Build after the operator says yes. [docs/design.md](docs/design.md) says what a parent
   meets in Home Assistant and the rules its names and words follow.
@@ -89,6 +96,9 @@ CI's job.
 - `config.yaml`'s version raised by hand outside the hand-opened version PR the Rules allow while
   `RELEASE_PR_TOKEN` is missing, or `repository.yaml` added or edited by hand.
 - A behaviour change with no test, or a test skipped or weakened to pass.
+- A rule, skill, check or release script loosened, or given an option that lets a later agent skip
+  it, without the operator having asked for that change itself, or in a pull request that does
+  anything else.
 
 ## Boundaries
 
