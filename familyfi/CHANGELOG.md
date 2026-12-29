@@ -1,5 +1,75 @@
 # Changelog
 
+## 2.4.2
+
+### 2.4.2
+
+FamilyFi now speaks German, French, Spanish and Italian. It goes with the FamilyFi app 2.4.2 and FamilyFi Me 1.4.2.
+
+- **Languages.** The web app follows your browser's language, and the FamilyFi app and FamilyFi Me follow the phone's. That includes alerts, widgets, the watches and Siri. If your browser or phone is set to one of these languages, FamilyFi switches to it after the update. In any other language it shows English, as before.
+- **Corrections.** **Help improve translations** in Settings shows how to send a better translation.
+- **24-hour clock.** Times follow your region or your phone's clock setting, so 8 PM shows as 20:00 where that is the custom.
+- **Wording for children.** FamilyFi Me now says "blocked" when a parent pauses something. A parent's own buttons still say "pause".
+- **Covered apps.** On an iPhone or iPad, the screen over a blocked app has a larger picture, a button that is easier to read, and a navy background in light and dark mode.
+- **Longer text.** Asks on the iPhone and lines on the watches have room for longer text, so a time no longer gets cut off.
+
+Update the FamilyFi app and FamilyFi Me to see their part of this.
+
+How FamilyFi writes policies to the gateway hasn't changed since 2.4.0.
+
+### 2.4.1
+
+Your phone now plays a sound when your child asks for more time, and FamilyFi Me plays one when you answer. This release changes the apps. FamilyFi at home works as it did in 2.4.0, and goes with the FamilyFi app 2.4.1 and FamilyFi Me 1.4.1.
+
+- **Alert sounds.** The FamilyFi app plays a short sound when your child asks for more time. FamilyFi Me plays a happy sound for a yes and a soft one for a no. Turn them off under **Sound** on **More → Alerts** in the FamilyFi app, or on **Alerts** in FamilyFi Me's About. On silent, the alert still shows, without the sound. On an iPhone, the alert settings in iOS Settings open the app's Alerts page. On Android, asks and answers each get their own notification channel with their own sound.
+- **Covered apps on iPad.** In light mode, the screen covering a blocked app on an iPad was pale and hard to read. It is navy again.
+
+Update the FamilyFi app to 2.4.1 and FamilyFi Me to 1.4.1 to hear the sounds. FamilyFi at home doesn't need anything new for them.
+
+How FamilyFi writes policies to the gateway hasn't changed since 2.4.0.
+
+If this is your first update to 2.4, here is everything 2.4 brings:
+
+Your TV can now ask you to unblock it, and you can choose which apps your child uses on their iPhone or iPad. FamilyFi 2.4 brings everything from the 2.3 pre-releases, and goes with the FamilyFi app 2.4 and FamilyFi Me 1.4.
+
+### Updating from 2.2
+
+Everything you've set up comes across: groups, rules, pauses, devices, logins, and every paired device, agent and Home Assistant. Nobody needs to pair again.
+
+- **The FamilyFi app.** Update it to 2.4 first. FamilyFi 2.4 asks an older FamilyFi app to update before it shows your household. FamilyFi Me from 1.0, the watches and Home Assistant keep working as they are.
+- **Port 7003.** Phones and TVs use it to reach FamilyFi on your home Wi-Fi, also while they are blocked. If Checkup says devices can't reach FamilyFi through In-home access, follow its link. Add `- "7003:7003"` under the app's `ports:` in `docker-compose.yml`, then run `docker compose up -d`.
+- **Unassigned devices.** A device in no group, with no name you gave it, now leaves **Devices** after a day unseen. It used to stay 30 days. Name it or put it in a group to keep it.
+
+### New
+
+- **FamilyFi Me on a TV.** Your TV can ask you to unblock it. FamilyFi Me runs on Apple TV and Android TV. Pair it from **Pair FamilyFi Me** with **Pair a TV**, enter the code the TV shows, and choose its Things group. It connects the way your phones do, at home or through remote access. When the TV is blocked, it asks for how long it needs. You answer from your phone, and the TV shows your answer.
+- **Screen Time (beta).** You choose which apps your child can use on their iPhone or iPad. In the FamilyFi app on an iPhone or iPad, open your child's page and make a profile with Apple's app picker. It can block the apps you choose, or allow only them, and it follows the rules you pick. FamilyFi Me applies it while one of those rules is on, at home and away. Apps you mark **Always allowed** stay on. Screen Time profiles are a beta. Tell us how they work for your family, and what's missing, by [opening an issue](https://github.com/nickberardi/familyfi/issues/new/choose).
+- **Ask from a covered app.** When an app is covered on your child's iPhone, **Ask** opens FamilyFi Me with a length to choose.
+
+### Improved
+
+- **Limited.** A card reads **Limited** while a rule other than its Block button's blocks, such as Homework. You see it before you open the card.
+- **Connection.** When FamilyFi can't be reached, the apps' tabs say what the device is trying, and **More → Connection** shows each way it can reach home. FamilyFi Me has the same page, in About.
+- **Watch.** You can choose a watch's groups again. **More → Watch** lists your watches, with a page for each to choose and order its groups.
+- **Answers on Android.** Your child's Android phone gets a notification when you answer their ask.
+- **Checkup.** It tells you when port 7003 isn't open, and links to the fix.
+- **Category sheets.** Each one asks a question and lists its choices, as Block and Pause do.
+- **Devices.** A paired TV shows on its network device and goes into its Things group. Home Assistant running FamilyFi as an app shows on the computer FamilyFi runs on.
+- **Connect an agent.** It asks where the agent runs, an AI assistant or a home computer, and gives each its own steps.
+- **Answers and More time.** When two parents answer the same ask or add time at once, the first one counts and the other is told. A change the gateway refused keeps its error until a newer change goes through.
+- **Fewer reads.** The apps and watches reuse what hasn't changed, and **Sync** lists only the passes that changed something.
+- **In-home access.** Saving its address works every time, and AI assistants say why they can't connect. Both are also in 2.2.7.
+- **Search.** Searching for an app or category from a rule works again, also in 2.2.6. Thank you to @twolf218, who tracked down the cause.
+- **Add a rule.** It is the one way to add to a group's schedule. The second button that did the same thing is gone.
+
+Update the FamilyFi app to 2.4 and FamilyFi Me to 1.4 to see all of this.
+
+### On your gateway
+
+How FamilyFi writes policies to the gateway hasn't changed since 2.2.
+
+[FamilyFi 2.4.2 on GitHub](https://github.com/nickberardi/familyfi/releases/tag/v2.4.2)
+
 ## 2.4.0
 
 Your TV can now ask you to unblock it, and you can choose which apps your child uses on their iPhone or iPad. FamilyFi 2.4 brings everything from the 2.3 pre-releases, and goes with the FamilyFi app 2.4 and FamilyFi Me 1.4.
