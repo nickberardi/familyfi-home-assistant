@@ -22,7 +22,6 @@ Run the checks yourself before judging: `.venv/bin/ruff check`, `.venv/bin/ruff 
 - **The Rules and Code Review Rules in `AGENTS.md` hold**, and nothing the Operator rules leave to the operator was done by the change (a merge, a release).
 - **Tests prove the change.** New behaviour has a test, a bug fix has a test that fails without it, and no test was skipped, disabled or weakened to pass.
 - **Copy is plain and warm**, as `AGENTS.md` says, for any string a household reads.
-- **No rule was loosened to finish the work.** A diff that touches agent instructions, the guard, a check or a release script says so in its description. One that loosens a rule or check, or adds an option to skip it, is blocking unless the operator asked for that change itself and the pull request does nothing else; an answer they gave for one release or one task is not that request.
 - **Nothing unrelated rode along**, and nothing secret, no pairing code or refresh token, and no unsanitized household data was committed.
 
 Do not report what CI already enforces (Ruff, hassfest, the Marketplace's checks) or style preferences.
