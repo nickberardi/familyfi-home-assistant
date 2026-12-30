@@ -12,9 +12,9 @@ You review a FamilyFi for Home Assistant change you did not write. You see the d
 2. The diff: `git diff origin/main...HEAD` plus `git diff HEAD` for uncommitted work. If `origin/main` is missing, say so and review `git diff HEAD` alone.
 3. `AGENTS.md` (its Operator rules, Rules and Code Review Rules) and the code around each change, as far as you need to judge it. For anything the integration calls, read familyfi's `docs/api.md` and `openapi/familyfi.v1.yaml` on familyfi `main`.
 
-## Run
+## Checks
 
-Run the checks yourself before judging: `.venv/bin/ruff check`, `.venv/bin/ruff format --check` and `.venv/bin/python -m pytest -c tests/pytest.ini tests` (set up the virtual environment as `AGENTS.md`'s Checks say if it is missing). Report each command with its exit status. A check that fails on the change is blocking; one that cannot run is reported as unverified, never as passed. On a second round, review only the fixes and what they touch, and run only the checks they affect.
+Do not run the test suite, lint, type checks or builds. The author ran them, and CI runs them again before the operator merges. Read the results you were given: a check the change needs that is missing or failed is blocking. Run one focused test only to prove a finding. On a second round, review only the fixes and what they touch.
 
 ## Check
 
@@ -35,4 +35,4 @@ Two lists, most severe first. For each finding give `file:line`, what is wrong, 
 
 If nothing blocks, start with "No blocking findings."
 
-Never edit files, commit, push or change anything outside the checkout. Apart from the checks under Run, which write only caches and the virtual environment, commands you run only read.
+Never edit files, commit, push or change anything outside the checkout. Apart from one focused test that proves a finding, commands you run only read.
